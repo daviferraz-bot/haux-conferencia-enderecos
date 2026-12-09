@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="shopify-api-key" content="94b529ea5b4bcbc6800c4bbf4c2cd36c">
+<script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
+<title>Conferência de endereços</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-0: #f1f1f1;
+    --surface-1: #ffffff;
+    --border: #e3e3e3;
+    --grid: #ececec;
+    --text-primary: #191919;
+    --text-secondary: #616161;
+    --series-1: #257de0; /* Shopify diferente do Bling */
+    --series-2: #f47230; /* Revisar */
+    --series-3: #00b894; /* Não importou */
+    --neutral: #c9c9c9;  /* OK */
+    --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+    --accent: #1b64be;
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "San Francisco", "Segoe UI", Roboto, sans-serif;
+    color: var(--text-primary);
+    background: var(--surface-0);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  .sub { color: var(--text-secondary); }
+  .topo { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
+  .filtros { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  select, input, button, textarea { font: inherit; color: inherit; }
+  select, input[type=date], input[type=search], textarea { border: 1px solid #8a8a8a; border-radius: 8px; padding: 5px 8px; background: #fff; }
+  button { border: 1px solid #c9c9c9; background: #fff; border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+  button.prim { background: #303030; color: #fff; border-color: #303030; }
+  button:disabled { opacity: .5; cursor: default; }
+  .seg { display: inline-flex; border: 1px solid #c9c9c9; border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; border-right: 1px solid #e3e3e3; }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed=true] { background: #ebebeb; font-weight: 600; }
+  .card { background: var(--surface-1); border-radius: 12px; box-shadow: 0 1px 0 rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04); padding: 16px; margin-bottom: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .kpi .rot { color: var(--text-secondary); font-size: 12px; }
+  .kpi .val { font-size: 26px; font-weight: 650; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+  .kpi .det { color: var(--text-secondary); font-size: 12px; }
+  .abas { display: flex; gap: 4px; margin-bottom: 12px; }
+  .abas button { border: 0; background: transparent; padding: 7px 12px; border-radius: 8px; font-weight: 550; color: var(--text-secondary); }
+  .abas button[aria-selected=true] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+  .badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; padding: 1px 8px; font-size: 12px; font-weight: 550; background: #ebebeb; white-space: nowrap; }
+  .badge i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .tag { display: inline-block; border-radius: 6px; padding: 0 6px; margin: 1px 2px 1px 0; font-size: 12px; background: #f1f1f1; border: 1px solid #e3e3e3; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 12px; color: var(--text-secondary); font-weight: 550; background: #fafafa; position: sticky; top: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.clic { cursor: pointer; }
+  tr.clic:hover td { background: #f7f7f7; }
+  .comp { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 10px 0; }
+  .comp > div { padding: 5px 8px; border-bottom: 1px solid var(--border); }
+  .comp .h { font-size: 12px; color: var(--text-secondary); font-weight: 550; background: #fafafa; }
+  .comp .dif { background: #fff4e5; font-weight: 600; }
+  .fila-item { border-top: 1px solid var(--border); padding: 14px 0; }
+  .fila-item:first-child { border-top: 0; padding-top: 0; }
+  .linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .vazio { color: var(--text-secondary); padding: 24px; text-align: center; }
+  .aviso { background: #fff8db; border: 1px solid #f0d78a; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+  .erro { background: #fee9e8; border: 1px solid #f3b6b2; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  .legenda { display: flex; gap: 14px; flex-wrap: wrap; margin: 0 0 8px; color: var(--text-secondary); font-size: 12px; }
+  .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .legenda i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .tip { position: fixed; pointer-events: none; background: #303030; color: #fff; border-radius: 8px; padding: 6px 9px; font-size: 12px; line-height: 1.4; z-index: 10; display: none; max-width: 260px; }
+  svg text { fill: var(--text-secondary); font-size: 11px; }
+  .barra-h { display: grid; grid-template-columns: minmax(150px, 220px) 1fr 70px; gap: 8px; align-items: center; padding: 3px 0; }
+  .barra-h .trilho { height: 14px; }
+  .barra-h .enc { height: 14px; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .barra-h .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  .pag { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <div class="topo">
+    <div>
+      <h1>Conferência de endereços</h1>
+      <div class="sub" id="atualizado">Carregando…</div>
+    </div>
+    <div class="filtros">
+      <div class="seg" id="periodos" role="group" aria-label="Período">
+        <button data-p="hoje">Hoje</button>
+        <button data-p="7">7 dias</button>
+        <button data-p="30" aria-pressed="true">30 dias</button>
+        <button data-p="90">90 dias</button>
+        <button data-p="tudo">Tudo</button>
+      </div>
+      <input type="date" id="de" aria-label="De"> <input type="date" id="ate" aria-label="Até">
+      <button id="recarregar" title="Buscar de novo">Atualizar</button>
+    </div>
+  </div>
+
+  <div id="msg"></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="abas" role="tablist">
+    <button role="tab" data-aba="fila" aria-selected="true">Fila para revisar <span id="nfila"></span></button>
+    <button role="tab" data-aba="historico" aria-selected="false">Histórico</button>
+    <button role="tab" data-aba="analises" aria-selected="false">Análises</button>
+  </div>
+
+  <section id="aba-fila" class="card"></section>
+
+  <section id="aba-historico" class="card" hidden>
+    <div class="filtros" style="margin-bottom:10px">
+      <input type="search" id="busca" placeholder="Buscar pedido, cidade, CEP, rua…" style="min-width:240px">
+      <select id="f-resultado"><option value="">Todos os resultados</option></select>
+      <select id="f-motivo"><option value="">Todos os motivos</option></select>
+      <select id="f-uf"><option value="">Todas as UFs</option></select>
+      <select id="f-tratado"><option value="">Tratados e pendentes</option><option value="nao">Só pendentes</option><option value="sim">Só tratados</option></select>
+      <button id="csv">Exportar CSV</button>
+    </div>
+    <div style="overflow:auto"><table id="tabela"></table></div>
+    <div class="pag" id="pag"></div>
+  </section>
+
+  <section id="aba-analises" hidden>
+    <div class="card">
+      <h2>Pedidos por dia</h2>
+      <div class="legenda" id="leg-dia"></div>
+      <div id="graf-dia"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Motivos mais comuns</h2>
+        <div class="sub" style="margin-bottom:8px">Pedidos com cada motivo no período (um pedido pode ter mais de um).</div>
+        <div id="graf-motivos"></div>
+      </div>
+      <div class="card">
+        <h2>Por estado</h2>
+        <div class="sub" style="margin-bottom:8px">% dos pedidos daquele estado com algum problema. Estados com menos de 30 pedidos têm base pequena.</div>
+        <div style="overflow:auto"><table id="tab-uf"></table></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Comparar períodos</h2>
+      <div class="filtros" style="margin-bottom:10px">
+        <span>A:</span><input type="date" id="ca-de"><input type="date" id="ca-ate">
+        <span>B:</span><input type="date" id="cb-de"><input type="date" id="cb-ate">
+      </div>
+      <div style="overflow:auto"><table id="tab-comp"></table></div>
+    </div>
+  </section>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+// ===== Configuração =====
+const API = "https://n8n.turbopartners.com.br/webhook/haux-conferencia-dados";
+const LOJA_ADMIN = "shopify://admin";
+const EVENTOS = [ { data: "2026-12-09", nome: "Checkout Ampliado desligado" } ];
+const RESULTADOS = {
+  "Shopify diferente do Bling": { cor: "var(--series-1)", ordem: 1 },
+  "Revisar": { cor: "var(--series-2)", ordem: 2 },
+  "Não importou": { cor: "var(--series-3)", ordem: 3 },
+  "OK": { cor: "var(--neutral)", ordem: 4 },
+};
+const PROBLEMA = (r) => r.resultado !== "OK";
+
+// ===== Estado =====
+let TODOS = [];
+let periodo = { de: null, ate: null };
+let pagina = 1;
+const POR_PAGINA = 50;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtN = (n) => n.toLocaleString("pt-BR");
+const fmtP = (x) => (isFinite(x) ? (x * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" : "—");
+const diaLocal = (iso) => { const d = new Date(iso); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const fmtData = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+const hojeStr = () => diaLocal(new Date().toISOString());
+const somaDias = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return diaLocal(d.toISOString()); };
+
+// ===== API (com o token da sessão do admin) =====
+async function token() {
+  if (window.shopify && shopify.idToken) return await shopify.idToken();
+  throw new Error("Abra o painel pelo admin da Shopify (Apps > Conferência de endereços).");
+}
+async function api(corpo) {
+  const t = await token();
+  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify(corpo) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.erro) throw new Error(j.erro || ("Erro " + r.status));
+  return j;
+}
+
+async function carregar() {
+  $("#msg").innerHTML = "";
+  $("#atualizado").textContent = "Carregando…";
+  try {
+    const j = await api({ acao: "listar" });
+    TODOS = (j.registros || []).map((r) => ({ ...r, motivos: r.motivos || [], dia: r.data_pedido ? diaLocal(r.data_pedido) : "" }));
+    TODOS.sort((a, b) => (b.data_pedido || "").localeCompare(a.data_pedido || ""));
+    $("#atualizado").textContent = fmtN(TODOS.length) + " pedidos conferidos · atualizado " + fmtData(new Date().toISOString());
+    montarFiltros();
+    render();
+  } catch (e) {
+    $("#atualizado").textContent = "";
+    $("#msg").innerHTML = '<div class="erro">Não consegui carregar os dados: ' + esc(e.message) + "</div>";
+  }
+}
+
+// ===== Período =====
+function aplicarAtalho(p) {
+  const h = hojeStr();
+  if (p === "hoje") periodo = { de: h, ate: h };
+  else if (p === "tudo") periodo = { de: null, ate: null };
+  else periodo = { de: somaDias(h, -(Number(p) - 1)), ate: h };
+  $("#de").value = periodo.de || ""; $("#ate").value = periodo.ate || "";
+  document.querySelectorAll("#periodos button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
+  pagina = 1; render();
+}
+document.querySelectorAll("#periodos button").forEach((b) => b.addEventListener("click", () => aplicarAtalho(b.dataset.p)));
+["#de", "#ate"].forEach((s) => $(s).addEventListener("change", () => {
+  periodo = { de: $("#de").value || null, ate: $("#ate").value || null };
+  document.querySelectorAll("#periodos button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  pagina = 1; render();
+}));
+const noPeriodo = (r, de, ate) => (!de || r.dia >= de) && (!ate || r.dia <= ate);
+const doPeriodo = () => TODOS.filter((r) => noPeriodo(r, periodo.de, periodo.ate));
+
+// ===== Abas =====
+document.querySelectorAll(".abas button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".abas button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+  ["fila", "historico", "analises"].forEach((a) => { $("#aba-" + a).hidden = a !== b.dataset.aba; });
+  render();
+}));
+
+function badge(res) {
+  const c = (RESULTADOS[res] || RESULTADOS.OK).cor;
+  const ic = res === "OK" ? "✓" : "!";
+  return '<span class="badge"><i style="background:' + c + '"></i>' + ic + " " + esc(res) + "</span>";
+}
+const linkPedido = (r) => '<a href="' + LOJA_ADMIN + "/orders/" + esc(r.pedido_id) + '" target="_top">' + esc(r.pedido) + "</a>";
+
+// ===== KPIs =====
+function renderKpis(lista) {
+  const n = lista.length, prob = lista.filter(PROBLEMA).length;
+  const dif = lista.filter((r) => r.resultado === "Shopify diferente do Bling").length;
+  const nao = lista.filter((r) => r.resultado === "Não importou").length;
+  const fila = TODOS.filter((r) => PROBLEMA(r) && !r.tratado).length;
+  const k = (rot, val, det) => '<div class="card kpi" style="margin:0"><div class="rot">' + rot + '</div><div class="val">' + val + '</div><div class="det">' + det + "</div></div>";
+  $("#kpis").innerHTML =
+    k("Pedidos conferidos", fmtN(n), "no período") +
+    k("Com algum problema", fmtP(prob / n), fmtN(prob) + " pedidos") +
+    k("Shopify ≠ Bling", fmtN(dif), "endereço mudou no caminho") +
+    k("Não importou no Bling", fmtN(nao), "até a conferência") +
+    k("Na fila para revisar", fmtN(fila), "pendentes, qualquer data");
+  $("#nfila").textContent = fila ? "(" + fila + ")" : "";
+}
+
+// ===== Fila =====
+const CAMPOS = [["rua", "Rua"], ["numero", "Número"], ["complemento", "Complemento"], ["bairro", "Bairro"], ["cidade", "Cidade"], ["uf", "UF"], ["cep", "CEP"]];
+function comparativo(r) {
+  const s = r.shopify || {}, b = r.bling || null;
+  const norm = (v) => String(v || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\W+/g, " ").trim();
+  let h = '<div class="comp"><div class="h"></div><div class="h">Cliente digitou (Shopify)</div><div class="h">Está no Bling</div>';
+  for (const [k, rot] of CAMPOS) {
+    const dif = b && norm(s[k]) !== norm(b[k]);
+    h += '<div class="h">' + rot + "</div><div>" + esc(s[k]) + '</div><div class="' + (dif ? "dif" : "") + '">' + (b ? esc(b[k]) : "—") + "</div>";
+  }
+  if (r.cep_correios && r.cep_correios.rua) h += '<div class="h">CEP nos Correios</div><div style="grid-column: span 2">' + esc([r.cep_correios.rua, r.cep_correios.bairro, r.cep_correios.cidade + "/" + r.cep_correios.uf].filter(Boolean).join(", ")) + "</div>";
+  return h + "</div>";
+}
+function renderFila() {
+  const fila = TODOS.filter((r) => PROBLEMA(r) && !r.tratado);
+  if (!fila.length) { $("#aba-fila").innerHTML = '<div class="vazio">Nenhum pedido pendente. 🎉</div>'; return; }
+  $("#aba-fila").innerHTML = fila.map((r) =>
+    '<div class="fila-item" data-id="' + esc(r.id) + '">' +
+      '<div class="linha"><strong>' + linkPedido(r) + "</strong>" + badge(r.resultado) +
+      '<span class="sub">' + fmtData(r.data_pedido) + " · " + esc(r.cidade) + "/" + esc(r.uf) + (r.frete ? " · " + esc(r.frete) : "") + (r.bling_pedido ? " · Bling nº " + esc(r.bling_pedido) : "") + (r.nf_situacao ? " · NF: " + esc(r.nf_situacao) : "") + "</span></div>" +
+      '<div style="margin-top:6px">' + r.motivos.map((m) => '<span class="tag">' + esc(m) + "</span>").join("") + "</div>" +
+      comparativo(r) +
+      '<div class="linha"><input type="text" class="obs" placeholder="Observação (opcional): o que foi corrigido" style="flex:1;min-width:220px;border:1px solid #8a8a8a;border-radius:8px;padding:5px 8px">' +
+      '<button class="prim tratar">Marcar como corrigido</button></div>' +
+    "</div>").join("");
+  document.querySelectorAll(".tratar").forEach((btn) => btn.addEventListener("click", async () => {
+    const item = btn.closest(".fila-item"); const id = item.dataset.id; const obs = item.querySelector(".obs").value;
+    btn.disabled = true; btn.textContent = "Salvando…";
+    try {
+      const j = await api({ acao: "tratar", id, observacao: obs });
+      const r = TODOS.find((x) => x.id === id);
+      Object.assign(r, { tratado: true, tratado_em: j.tratado_em || new Date().toISOString(), tratado_por: j.tratado_por || "", observacao: obs });
+      if (window.shopify && shopify.toast) shopify.toast.show("Pedido " + r.pedido + " marcado como corrigido");
+      render();
+    } catch (e) { btn.disabled = false; btn.textContent = "Marcar como corrigido"; alert("Não salvou: " + e.message); }
+  }));
+}
+
+// ===== Histórico =====
+function montarFiltros() {
+  const opts = (sel, vals) => { const v0 = $(sel).value; const first = $(sel).options[0].outerHTML; $(sel).innerHTML = first + vals.map((v) => '<option value="' + esc(v) + '">' + esc(v) + "</option>").join(""); $(sel).value = v0; };
+  opts("#f-resultado", Object.keys(RESULTADOS));
+  opts("#f-motivo", [...new Set(TODOS.flatMap((r) => r.motivos))].sort());
+  opts("#f-uf", [...new Set(TODOS.map((r) => r.uf).filter(Boolean))].sort());
+}
+["#busca", "#f-resultado", "#f-motivo", "#f-uf", "#f-tratado"].forEach((s) => $(s).addEventListener("input", () => { pagina = 1; renderHistorico(); }));
+function filtrados() {
+  const q = $("#busca").value.trim().toLowerCase(), fr = $("#f-resultado").value, fm = $("#f-motivo").value, fu = $("#f-uf").value, ft = $("#f-tratado").value;
+  return doPeriodo().filter((r) =>
+    (!fr || r.resultado === fr) && (!fm || r.motivos.includes(fm)) && (!fu || r.uf === fu) &&
+    (!ft || (ft === "sim" ? r.tratado : PROBLEMA(r) && !r.tratado)) &&
+    (!q || JSON.stringify([r.pedido, r.cidade, r.cep, r.shopify, r.bling, r.bling_pedido]).toLowerCase().includes(q)));
+}
+function renderHistorico() {
+  const l = filtrados(); const tot = Math.max(1, Math.ceil(l.length / POR_PAGINA)); pagina = Math.min(pagina, tot);
+  const pg = l.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+  $("#tabela").innerHTML = "<thead><tr><th>Pedido</th><th>Data</th><th>Resultado</th><th>Motivos</th><th>Cidade/UF</th><th>Endereço (Shopify)</th><th>Endereço (Bling)</th><th>Tratado</th></tr></thead><tbody>" +
+    (pg.length ? pg.map((r) => {
+      const s = r.shopify || {}, b = r.bling || {};
+      return "<tr><td>" + linkPedido(r) + "</td><td>" + fmtData(r.data_pedido) + "</td><td>" + badge(r.resultado) + "</td><td>" + r.motivos.map((m) => '<span class="tag">' + esc(m) + "</span>").join("") +
+        "</td><td>" + esc(r.cidade) + "/" + esc(r.uf) + "</td><td>" + esc([s.rua, s.numero, s.complemento, s.bairro].filter(Boolean).join(", ")) +
+        "</td><td>" + esc(r.bling ? [b.rua, b.numero, b.complemento, b.bairro].filter(Boolean).join(", ") : "—") +
+        "</td><td>" + (r.tratado ? "✓ " + esc(fmtData(r.tratado_em)) + (r.observacao ? '<div class="sub">' + esc(r.observacao) + "</div>" : "") : "") + "</td></tr>";
+    }).join("") : '<tr><td colspan="8" class="vazio">Nada encontrado com esses filtros.</td></tr>') + "</tbody>";
+  $("#pag").innerHTML = '<span class="sub">' + fmtN(l.length) + " pedidos</span>" + (tot > 1 ? '<button id="ant" ' + (pagina <= 1 ? "disabled" : "") + '>‹</button><span>' + pagina + " de " + tot + '</span><button id="prox" ' + (pagina >= tot ? "disabled" : "") + ">›</button>" : "");
+  if ($("#ant")) { $("#ant").onclick = () => { pagina--; renderHistorico(); }; $("#prox").onclick = () => { pagina++; renderHistorico(); }; }
+}
+$("#csv").addEventListener("click", () => {
+  const l = filtrados(); const c = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const cab = ["pedido", "data", "resultado", "motivos", "uf", "cidade", "cep", "frete", "shopify_rua", "shopify_numero", "shopify_complemento", "shopify_bairro", "bling_pedido", "bling_rua", "bling_numero", "bling_complemento", "bling_bairro", "bling_cep", "nf", "tratado", "tratado_em", "observacao"];
+  const linhas = l.map((r) => { const s = r.shopify || {}, b = r.bling || {}; return [r.pedido, fmtData(r.data_pedido), r.resultado, r.motivos.join(" | "), r.uf, r.cidade, r.cep, r.frete, s.rua, s.numero, s.complemento, s.bairro, r.bling_pedido, b.rua, b.numero, b.complemento, b.bairro, b.cep, r.nf_situacao, r.tratado ? "sim" : "não", fmtData(r.tratado_em), r.observacao].map(c).join(";"); });
+  const blob = new Blob(["﻿" + cab.join(";") + "\n" + linhas.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "conferencia-enderecos-" + hojeStr() + ".csv"; a.click();
+});
+
+// ===== Análises =====
+const tip = $("#tip");
+function mostraTip(ev, html) { tip.innerHTML = html; tip.style.display = "block"; const x = Math.min(ev.clientX + 12, innerWidth - 270); tip.style.left = x + "px"; tip.style.top = (ev.clientY + 12) + "px"; }
+const escondeTip = () => { tip.style.display = "none"; };
+
+function renderDia(lista) {
+  const series = ["Shopify diferente do Bling", "Revisar", "Não importou", "OK"];
+  $("#leg-dia").innerHTML = series.map((s) => '<span><i style="background:' + RESULTADOS[s].cor + '"></i>' + esc(s) + "</span>").join("") + '<span style="color:var(--text-secondary)">┊ evento</span>';
+  if (!lista.length) { $("#graf-dia").innerHTML = '<div class="vazio">Sem pedidos no período.</div>'; return; }
+  const dias = []; let d0 = periodo.de || lista.map((r) => r.dia).sort()[0], d1 = periodo.ate || hojeStr();
+  for (let d = d0, i = 0; d <= d1 && i < 400; d = somaDias(d, 1), i++) dias.push(d);
+  const por = {}; dias.forEach((d) => (por[d] = { total: 0 })); lista.forEach((r) => { if (por[r.dia]) { por[r.dia][r.resultado] = (por[r.dia][r.resultado] || 0) + 1; por[r.dia].total++; } });
+  const W = Math.max(600, $("#graf-dia").clientWidth || 900), H = 220, ml = 34, mb = 24, mt = 10, w = W - ml - 8, h = H - mb - mt;
+  const max = Math.max(1, ...dias.map((d) => por[d].total)); const passo = max <= 5 ? 1 : Math.ceil(max / 4);
+  const bw = w / dias.length, larg = Math.max(2, Math.min(28, bw - 2));
+  let s = '<svg width="100%" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Pedidos por dia, por resultado">';
+  for (let v = 0; v <= max; v += passo) { const y = mt + h - (v / max) * h; s += '<line x1="' + ml + '" x2="' + (W - 8) + '" y1="' + y + '" y2="' + y + '" stroke="var(--grid)"/><text x="' + (ml - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + v + "</text>"; }
+  const cadaRot = Math.ceil(dias.length / 10);
+  dias.forEach((d, i) => {
+    const x = ml + i * bw + (bw - larg) / 2; let y = mt + h; const p = por[d];
+    const pilha = series.filter((sr) => p[sr]);
+    pilha.forEach((sr, k) => {
+      const hh = (p[sr] / max) * h; const topo = k === pilha.length - 1; const gap = k > 0 ? 2 : 0;
+      const yy = y - hh; const alt = Math.max(0, hh - gap);
+      s += topo && alt > 4 ? '<path d="M' + x + "," + (y - gap) + "V" + (yy + 4) + "q0,-4 4,-4H" + (x + larg - 4) + "q4,0 4,4V" + (y - gap) + 'Z" fill="' + RESULTADOS[sr].cor + '"/>'
+        : '<rect x="' + x + '" y="' + yy + '" width="' + larg + '" height="' + alt + '" fill="' + RESULTADOS[sr].cor + '"/>';
+      y = yy;
+    });
+    s += '<rect class="hit" data-d="' + d + '" x="' + (ml + i * bw) + '" y="' + mt + '" width="' + bw + '" height="' + h + '" fill="transparent"/>';
+    if (i % cadaRot === 0) s += '<text x="' + (ml + i * bw + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + d.slice(8, 10) + "/" + d.slice(5, 7) + "</text>";
+  });
+  EVENTOS.forEach((ev) => { const i = dias.indexOf(ev.data); if (i >= 0) { const x = ml + i * bw; s += '<line x1="' + x + '" x2="' + x + '" y1="' + mt + '" y2="' + (mt + h) + '" stroke="var(--text-secondary)" stroke-dasharray="3 3"/>' + (x > W - 190 ? '<text x="' + (x - 4) + '" y="' + (mt + 10) + '" text-anchor="end">' : '<text x="' + (x + 4) + '" y="' + (mt + 10) + '">') + esc(ev.nome) + "</text>"; } });
+  s += "</svg>";
+  $("#graf-dia").innerHTML = s;
+  $("#graf-dia").querySelectorAll(".hit").forEach((r) => {
+    r.addEventListener("mousemove", (ev) => { const d = r.dataset.d, p = por[d]; const prob = p.total - (p.OK || 0);
+      mostraTip(ev, "<strong>" + d.split("-").reverse().join("/") + "</strong><br>" + p.total + " pedidos · " + fmtP(prob / p.total) + " com problema<br>" + series.filter((sr) => p[sr]).map((sr) => esc(sr) + ": " + p[sr]).join("<br>")); });
+    r.addEventListener("mouseleave", escondeTip);
+  });
+}
+
+function renderMotivos(lista) {
+  const c = {}; lista.forEach((r) => r.motivos.forEach((m) => (c[m] = (c[m] || 0) + 1)));
+  const arr = Object.entries(c).sort((a, b) => b[1] - a[1]); const max = Math.max(1, ...arr.map((x) => x[1]));
+  $("#graf-motivos").innerHTML = arr.length ? arr.map(([m, n]) =>
+    '<div class="barra-h" title="' + esc(m) + ": " + n + " pedidos (" + fmtP(n / lista.length) + ')"><div>' + esc(m) + '</div><div class="trilho"><div class="enc" style="width:' + (n / max) * 100 + '%"></div></div><div class="v">' + fmtN(n) + " · " + fmtP(n / lista.length) + "</div></div>").join("")
+    : '<div class="vazio">Nenhum problema no período.</div>';
+}
+
+function renderUf(lista) {
+  const g = {}; lista.forEach((r) => { const u = r.uf || "?"; g[u] = g[u] || { n: 0, p: 0, dif: 0 }; g[u].n++; if (PROBLEMA(r)) g[u].p++; if (r.resultado === "Shopify diferente do Bling") g[u].dif++; });
+  const arr = Object.entries(g).sort((a, b) => b[1].n - a[1].n);
+  $("#tab-uf").innerHTML = '<thead><tr><th>UF</th><th class="num">Pedidos</th><th class="num">Com problema</th><th class="num">%</th><th class="num">Shopify ≠ Bling</th></tr></thead><tbody>' +
+    arr.map(([u, x]) => "<tr><td>" + esc(u) + (x.n < 30 ? ' <span class="sub" title="Base pequena">· base pequena</span>' : "") + '</td><td class="num">' + fmtN(x.n) + '</td><td class="num">' + fmtN(x.p) + '</td><td class="num">' + fmtP(x.p / x.n) + '</td><td class="num">' + fmtN(x.dif) + "</td></tr>").join("") + "</tbody>";
+}
+
+function renderComparacao() {
+  const A = TODOS.filter((r) => noPeriodo(r, $("#ca-de").value || null, $("#ca-ate").value || null));
+  const B = TODOS.filter((r) => noPeriodo(r, $("#cb-de").value || null, $("#cb-ate").value || null));
+  const linha = (rot, f) => { const a = A.length ? f(A) / A.length : NaN, b = B.length ? f(B) / B.length : NaN; return "<tr><td>" + rot + '</td><td class="num">' + fmtP(a) + '</td><td class="num">' + fmtP(b) + '</td><td class="num">' + (isFinite(a) && isFinite(b) ? ((b - a) * 100 > 0 ? "+" : "") + ((b - a) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " p.p." : "—") + "</td></tr>"; };
+  const motivos = [...new Set(TODOS.flatMap((r) => r.motivos))].sort();
+  $("#tab-comp").innerHTML = '<thead><tr><th></th><th class="num">A (' + fmtN(A.length) + ' pedidos)</th><th class="num">B (' + fmtN(B.length) + ' pedidos)</th><th class="num">Diferença</th></tr></thead><tbody>' +
+    linha("<strong>Com algum problema</strong>", (l) => l.filter(PROBLEMA).length) +
+    Object.keys(RESULTADOS).filter((k) => k !== "OK").map((k) => linha(esc(k), (l) => l.filter((r) => r.resultado === k).length)).join("") +
+    motivos.map((m) => linha('<span class="tag">' + esc(m) + "</span>", (l) => l.filter((r) => r.motivos.includes(m)).length)).join("") + "</tbody>";
+}
+["#ca-de", "#ca-ate", "#cb-de", "#cb-ate"].forEach((s) => $(s).addEventListener("change", renderComparacao));
+// padrão: A = antes de desligar o Checkout Ampliado, B = depois
+$("#ca-de").value = "2026-08-01"; $("#ca-ate").value = "2026-12-08"; $("#cb-de").value = "2026-12-09";
+
+function render() {
+  const lista = doPeriodo();
+  renderKpis(lista);
+  const aba = document.querySelector('.abas button[aria-selected="true"]').dataset.aba;
+  if (aba === "fila") renderFila();
+  if (aba === "historico") renderHistorico();
+  if (aba === "analises") { renderDia(lista); renderMotivos(lista); renderUf(lista); renderComparacao(); }
+}
+$("#recarregar").addEventListener("click", carregar);
+aplicarAtalho("30");
+carregar();
+</script>
+</body>
+</html>
