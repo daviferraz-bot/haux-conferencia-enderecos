@@ -163,7 +163,7 @@
 // ===== Configuração =====
 const API = "https://n8n.turbopartners.com.br/webhook/haux-conferencia-dados";
 const LOJA_ADMIN = "shopify://admin";
-const EVENTOS = [ { data: "2026-12-09", nome: "Checkout Ampliado desligado" } ];
+const EVENTOS = [ { data: "2026-10-14", nome: "Checkout Ampliado instalado" } ];
 const RESULTADOS = {
   "Shopify diferente do Bling": { cor: "var(--series-1)", ordem: 1 },
   "Revisar": { cor: "var(--series-2)", ordem: 2 },
@@ -406,8 +406,8 @@ function renderComparacao() {
     motivos.map((m) => linha('<span class="tag">' + esc(m) + "</span>", (l) => l.filter((r) => r.motivos.includes(m)).length)).join("") + "</tbody>";
 }
 ["#ca-de", "#ca-ate", "#cb-de", "#cb-ate"].forEach((s) => $(s).addEventListener("change", renderComparacao));
-// padrão: A = antes de desligar o Checkout Ampliado, B = depois
-$("#ca-de").value = "2026-08-01"; $("#ca-ate").value = "2026-12-08"; $("#cb-de").value = "2026-12-09";
+// padrão: A = antes do Checkout Ampliado (instalado em 14/10/2026), B = com o app
+$("#ca-de").value = "2026-08-01"; $("#ca-ate").value = "2026-10-13"; $("#cb-de").value = "2026-10-14";
 
 function render() {
   const lista = doPeriodo();
