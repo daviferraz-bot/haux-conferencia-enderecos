@@ -5,125 +5,260 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="shopify-api-key" content="94b529ea5b4bcbc6800c4bbf4c2cd36c">
 <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
-<title>Conferência de endereços</title>
+<title>Conferência de endereços · Haux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  @font-face { font-family: "Reliva"; src: url("https://cdn.shopify.com/s/files/1/0750/4927/1350/files/Reliva_Rough.otf?v=1781287532") format("opentype"); font-display: swap; }
   .viz-root {
     color-scheme: light;
-    --surface-0: #f1f1f1;
+    /* Identidade Haux */
+    --haux: #00A099;          /* verde-água da marca */
+    --haux-escuro: #006A79;   /* petróleo */
+    --haux-menta: #E7F8F0;
+    --haux-menta-2: #D2F0E3;
+    --pessego: #E8AB7E;
+    --pessego-claro: #FDF0E6;
+    --terra: #8A4A25;
+    --marrom: #534439;
+    --creme: #FBF8F2;
+    /* Superfícies e texto */
+    --surface-0: var(--creme);
     --surface-1: #ffffff;
-    --border: #e3e3e3;
-    --grid: #ececec;
-    --text-primary: #191919;
-    --text-secondary: #616161;
-    --series-1: #257de0; /* Shopify diferente do Bling */
-    --series-2: #f47230; /* Revisar */
-    --series-3: #00b894; /* Não importou */
-    --neutral: #c9c9c9;  /* OK */
-    --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
-    --accent: #1b64be;
-    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "San Francisco", "Segoe UI", Roboto, sans-serif;
+    --border: #ECE5D9;
+    --grid: #EFEAE0;
+    --text-primary: #2B2622;
+    --text-secondary: #74685E;
+    /* Séries (validadas p/ daltonismo) */
+    --series-1: #00968F; /* Shopify diferente do Bling */
+    --series-2: #D9683A; /* Revisar */
+    --series-3: #8A6BB8; /* Não importou */
+    --neutral: #D3DDD9;  /* OK */
+    --accent: var(--haux-escuro);
+    /* Forma */
+    --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 24px; --r-full: 999px;
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
+    --sombra: 0 1px 2px rgba(83,68,57,.06), 0 4px 16px rgba(83,68,57,.05);
+    font: 500 14px/1.5 "Manrope", -apple-system, "Segoe UI", Roboto, sans-serif;
     color: var(--text-primary);
     background: var(--surface-0);
+    -webkit-font-smoothing: antialiased;
   }
   * { box-sizing: border-box; }
   body { margin: 0; }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 20px; margin: 0; }
-  h2 { font-size: 15px; margin: 0 0 10px; }
-  .sub { color: var(--text-secondary); }
-  .topo { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
-  .filtros { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  a { color: var(--accent); font-weight: 700; text-decoration: none; }
+  a:hover { text-decoration: underline; }
   select, input, button, textarea { font: inherit; color: inherit; }
-  select, input[type=date], input[type=search], textarea { border: 1px solid #8a8a8a; border-radius: 8px; padding: 5px 8px; background: #fff; }
-  button { border: 1px solid #c9c9c9; background: #fff; border-radius: 8px; padding: 5px 12px; cursor: pointer; }
-  button.prim { background: #303030; color: #fff; border-color: #303030; }
+  :focus-visible { outline: 2px solid var(--haux); outline-offset: 2px; }
+
+  /* ---------- Cabeçalho ---------- */
+  .hero { background: var(--haux-menta); border-bottom: 1px solid var(--haux-menta-2); position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -60px; top: -80px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(0,160,153,.14), rgba(0,160,153,0) 70%); pointer-events: none; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--s-6); }
+  .hero .wrap { padding-top: var(--s-6); padding-bottom: var(--s-6); position: relative; z-index: 1; }
+  .marca { display: flex; align-items: center; gap: var(--s-4); }
+  .marca img { height: 26px; width: auto; display: block; }
+  .marca .sep { width: 1px; height: 28px; background: rgba(0,106,121,.25); }
+  .marca .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--haux-escuro); opacity: .8; }
+  h1 { font-family: "Reliva", "Manrope", sans-serif; font-weight: 400; font-size: 34px; line-height: 1.1; color: var(--haux-escuro); margin: var(--s-4) 0 var(--s-1); letter-spacing: .2px; }
+  h2 { font-family: "Reliva", "Manrope", sans-serif; font-weight: 400; font-size: 22px; line-height: 1.2; color: var(--haux-escuro); margin: 0 0 var(--s-2); }
+  h1, h2, .det-num, .vazio.grande strong { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0, "calt" 0; }
+  .sub { color: var(--text-secondary); font-weight: 500; }
+  .topo { display: flex; gap: var(--s-4); align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+  .filtros { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
+
+  /* ---------- Controles ---------- */
+  select, input[type=date], input[type=search], input[type=text] { border: 1px solid #D9CFBF; border-radius: var(--r-md); padding: 8px 12px; background: #fff; min-height: 38px; transition: border-color .15s, box-shadow .15s; }
+  select:hover, input:hover { border-color: #BFB29E; }
+  select:focus, input:focus { outline: none; border-color: var(--haux); box-shadow: 0 0 0 3px rgba(0,160,153,.15); }
+  button { border: 1px solid #D9CFBF; background: #fff; border-radius: var(--r-full); padding: 8px 16px; min-height: 38px; cursor: pointer; font-weight: 700; transition: background .15s, border-color .15s, transform .05s; }
+  button:hover { border-color: var(--haux); color: var(--haux-escuro); }
+  button:active { transform: translateY(1px); }
+  button.prim { background: var(--haux-escuro); color: #fff; border-color: var(--haux-escuro); }
+  button.prim:hover { background: #005663; color: #fff; }
   button:disabled { opacity: .5; cursor: default; }
-  .seg { display: inline-flex; border: 1px solid #c9c9c9; border-radius: 8px; overflow: hidden; }
-  .seg button { border: 0; border-radius: 0; border-right: 1px solid #e3e3e3; }
-  .seg button:last-child { border-right: 0; }
-  .seg button[aria-pressed=true] { background: #ebebeb; font-weight: 600; }
-  .card { background: var(--surface-1); border-radius: 12px; box-shadow: 0 1px 0 rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04); padding: 16px; margin-bottom: 14px; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
-  .kpi .rot { color: var(--text-secondary); font-size: 12px; }
-  .kpi .val { font-size: 26px; font-weight: 650; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
-  .kpi .det { color: var(--text-secondary); font-size: 12px; }
-  .abas { display: flex; gap: 4px; margin-bottom: 12px; }
-  .abas button { border: 0; background: transparent; padding: 7px 12px; border-radius: 8px; font-weight: 550; color: var(--text-secondary); }
-  .abas button[aria-selected=true] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
-  .badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; padding: 1px 8px; font-size: 12px; font-weight: 550; background: #ebebeb; white-space: nowrap; }
-  .badge i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
-  .tag { display: inline-block; border-radius: 6px; padding: 0 6px; margin: 1px 2px 1px 0; font-size: 12px; background: #f1f1f1; border: 1px solid #e3e3e3; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { font-size: 12px; color: var(--text-secondary); font-weight: 550; background: #fafafa; position: sticky; top: 0; }
+  .seg { display: inline-flex; background: rgba(255,255,255,.7); border: 1px solid var(--haux-menta-2); border-radius: var(--r-full); padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; min-height: 32px; padding: 6px 14px; color: var(--text-secondary); }
+  .seg button:hover { color: var(--haux-escuro); background: rgba(0,160,153,.08); }
+  .seg button[aria-pressed=true] { background: var(--haux-escuro); color: #fff; }
+
+  /* ---------- KPIs ---------- */
+  main.wrap { padding-top: var(--s-6); padding-bottom: var(--s-8); }
+  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-3); margin-bottom: var(--s-6); }
+  .kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s-4) var(--s-5); box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 2px; }
+  .kpi .rot { color: var(--text-secondary); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; display: flex; align-items: center; gap: 6px; }
+  .kpi .rot i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .kpi .val { font-size: 32px; font-weight: 800; letter-spacing: -1px; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  .kpi .det { color: var(--text-secondary); font-size: 13px; }
+  .kpi.destaque { background: var(--haux-escuro); border-color: var(--haux-escuro); color: #fff; cursor: pointer; }
+  .kpi.destaque .rot, .kpi.destaque .det { color: rgba(255,255,255,.8); }
+  .kpi.destaque .val { color: #fff; }
+  .kpi.destaque:hover { background: #005663; }
+
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* ---------- Abas ---------- */
+  .abas { display: inline-flex; gap: 4px; margin-bottom: var(--s-4); background: #F1ECE2; border-radius: var(--r-full); padding: 4px; }
+  .abas button { border: 0; background: transparent; min-height: 36px; padding: 6px 18px; color: var(--text-secondary); }
+  .abas button:hover { color: var(--haux-escuro); }
+  .abas button[aria-selected=true] { background: var(--surface-1); color: var(--haux-escuro); box-shadow: 0 1px 3px rgba(83,68,57,.12); }
+  .abas .cont { display: inline-block; min-width: 22px; padding: 0 7px; margin-left: 6px; border-radius: var(--r-full); background: var(--series-2); color: #fff; font-size: 12px; line-height: 20px; }
+
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--sombra); padding: var(--s-6); margin-bottom: var(--s-4); }
+  .card > .sub:first-of-type { margin-top: -4px; }
+
+  /* ---------- Selos e etiquetas ---------- */
+  .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-full); padding: 3px 10px 3px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #F4F1EB; color: var(--text-primary); }
+  .badge i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .badge.r-ok { background: var(--haux-menta); color: var(--haux-escuro); }
+  .badge.r-dif { background: #E2F4F2; color: #00645F; }
+  .badge.r-rev { background: #FBE9E0; color: #9A3F17; }
+  .badge.r-nao { background: #EFE9F7; color: #5B4285; }
+  .tag { display: inline-block; border-radius: var(--r-full); padding: 2px 10px; margin: 2px 4px 2px 0; font-size: 12px; font-weight: 600; background: var(--pessego-claro); color: var(--terra); }
+  .meta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text-secondary); }
+  .meta + .meta::before { content: "·"; margin-right: 4px; color: #C9BEAE; }
+
+  /* ---------- Fila ---------- */
+  .fila { display: grid; gap: var(--s-4); }
+  .fila-item { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--sombra); padding: var(--s-5) var(--s-6); position: relative; overflow: hidden; }
+  .fila-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--cor, var(--haux)); }
+  .fila-cab { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; }
+  .fila-cab .num { font-size: 18px; font-weight: 800; letter-spacing: -.3px; }
+  .fila-meta { display: flex; flex-wrap: wrap; gap: 0 4px; margin-top: 4px; }
+  .fila-tags { margin-top: var(--s-3); }
+  .comp { display: grid; grid-template-columns: 130px 1fr 1fr; border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; margin: var(--s-4) 0; font-size: 14px; }
+  .comp > div { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+  .comp > div:nth-last-child(-n+3) { border-bottom: 0; }
+  .comp .h { font-size: 12px; color: var(--text-secondary); font-weight: 700; background: #FAF7F1; }
+  .comp .col { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--haux-escuro); background: var(--haux-menta); }
+  .comp .dif { background: var(--pessego-claro); font-weight: 800; color: var(--terra); position: relative; }
+  .comp .dif::after { content: "≠"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--series-2); }
+  .comp .full { grid-column: span 2; color: var(--text-secondary); }
+  .acoes { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
+  .acoes input { flex: 1; min-width: 240px; }
+  .vazio { color: var(--text-secondary); padding: var(--s-8); text-align: center; }
+  .vazio.grande { background: var(--surface-1); border: 1px dashed #D9CFBF; border-radius: var(--r-lg); }
+  .vazio.grande strong { display: block; font-family: "Reliva", sans-serif; font-weight: 400; font-size: 24px; color: var(--haux-escuro); margin-bottom: 4px; }
+  .aviso { background: #FFF6E0; border: 1px solid #F0D78A; border-radius: var(--r-md); padding: 10px 14px; margin-bottom: var(--s-4); }
+  .erro { background: #FDECEA; border: 1px solid #F3B6B2; border-radius: var(--r-md); padding: 10px 14px; margin-bottom: var(--s-4); color: #8C2B22; }
+
+  /* ---------- Tabelas ---------- */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 12px; color: var(--text-secondary); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; background: #FAF7F1; position: sticky; top: 0; z-index: 1; }
+  th:first-child { border-top-left-radius: var(--r-md); } th:last-child { border-top-right-radius: var(--r-md); }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  tr.clic { cursor: pointer; }
-  tr.clic:hover td { background: #f7f7f7; }
-  .comp { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 10px 0; }
-  .comp > div { padding: 5px 8px; border-bottom: 1px solid var(--border); }
-  .comp .h { font-size: 12px; color: var(--text-secondary); font-weight: 550; background: #fafafa; }
-  .comp .dif { background: #fff4e5; font-weight: 600; }
-  .fila-item { border-top: 1px solid var(--border); padding: 14px 0; }
-  .fila-item:first-child { border-top: 0; padding-top: 0; }
-  .linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .vazio { color: var(--text-secondary); padding: 24px; text-align: center; }
-  .aviso { background: #fff8db; border: 1px solid #f0d78a; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
-  .erro { background: #fee9e8; border: 1px solid #f3b6b2; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
-  .legenda { display: flex; gap: 14px; flex-wrap: wrap; margin: 0 0 8px; color: var(--text-secondary); font-size: 12px; }
+  tbody tr:hover td { background: #FCFAF6; }
+  .pag { display: flex; gap: var(--s-2); align-items: center; justify-content: flex-end; margin-top: var(--s-4); }
+  .pag button { min-width: 38px; padding: 6px 10px; }
+
+  /* ---------- Gráficos ---------- */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } .comp { grid-template-columns: 100px 1fr 1fr; } }
+  .legenda { display: flex; gap: var(--s-4); flex-wrap: wrap; margin: 0 0 var(--s-3); color: var(--text-secondary); font-size: 13px; }
   .legenda span { display: inline-flex; align-items: center; gap: 6px; }
   .legenda i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-  .tip { position: fixed; pointer-events: none; background: #303030; color: #fff; border-radius: 8px; padding: 6px 9px; font-size: 12px; line-height: 1.4; z-index: 10; display: none; max-width: 260px; }
-  svg text { fill: var(--text-secondary); font-size: 11px; }
-  .barra-h { display: grid; grid-template-columns: minmax(150px, 220px) 1fr 70px; gap: 8px; align-items: center; padding: 3px 0; }
-  .barra-h .trilho { height: 14px; }
-  .barra-h .enc { height: 14px; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
-  .barra-h .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); }
-  .pag { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; }
-  a { color: var(--accent); }
+  .tip { position: fixed; pointer-events: none; background: var(--marrom); color: #fff; border-radius: var(--r-md); padding: 8px 12px; font-size: 12px; line-height: 1.5; z-index: 10; display: none; max-width: 260px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+  svg text { fill: var(--text-secondary); font-size: 11px; font-family: "Manrope", sans-serif; font-weight: 600; }
+  .barra-h { display: grid; grid-template-columns: minmax(150px, 230px) 1fr 92px; gap: var(--s-3); align-items: center; padding: 5px 0; }
+  .barra-h .trilho { height: 16px; background: #F6F2EA; border-radius: var(--r-full); overflow: hidden; }
+  .barra-h .enc { height: 16px; background: var(--series-2); border-radius: var(--r-full); min-width: 4px; }
+  .barra-h .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); font-weight: 700; font-size: 13px; }
+  .rodape { text-align: center; color: var(--text-secondary); font-size: 12px; padding: var(--s-6) 0 0; }
+  .rodape img { height: 14px; vertical-align: -2px; opacity: .7; margin-left: 4px; }
+  /* ---------- Fila: lista + detalhe ---------- */
+  .fila-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+  @media (max-width: 960px) { .fila-layout { grid-template-columns: 1fr; } .fila-itens { max-height: 320px !important; } }
+  .fila-lista { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--sombra); overflow: hidden; position: sticky; top: var(--s-4); }
+  .fila-ferr { padding: var(--s-4); border-bottom: 1px solid var(--border); display: grid; gap: var(--s-3); background: #FCFAF6; }
+  .fila-ferr input { width: 100%; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { min-height: 30px; padding: 4px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--text-secondary); }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; }
+  .chip b { font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed=true] { background: var(--haux-escuro); border-color: var(--haux-escuro); color: #fff; }
+  .chip[aria-pressed=true] b { color: #fff; }
+  .fila-itens { max-height: calc(100vh - 200px); min-height: 360px; overflow: auto; padding: 6px; }
+  .fi { display: grid; gap: 1px; width: 100%; text-align: left; border: 0; border-radius: var(--r-md); padding: 10px 12px 10px 16px; min-height: 0; background: transparent; position: relative; font-weight: 500; }
+  .fi::before { content: ""; position: absolute; left: 6px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--cor); }
+  .fi:hover { background: #F8F4EC; color: inherit; }
+  .fi[aria-selected=true] { background: var(--haux-menta); }
+  .fi[aria-selected=true] strong { color: var(--haux-escuro); }
+  .fi-l1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .fi-l1 strong { font-size: 14px; font-weight: 800; }
+  .fi-dt { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .fi-l2 { font-size: 13px; color: var(--text-primary); }
+  .fi-l3 { font-size: 12px; color: var(--terra); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fi-l3 em { font-style: normal; font-weight: 800; }
+  .fila-det { position: sticky; top: var(--s-4); background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--sombra); overflow: hidden; }
+  .det-cab { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); flex-wrap: wrap; padding: var(--s-5) var(--s-6); border-bottom: 1px solid var(--border); border-top: 4px solid var(--cor); }
+  .det-tit { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+  .det-num { font-family: "Reliva", "Manrope", sans-serif; font-size: 30px; line-height: 1; color: var(--haux-escuro); }
+  .det-link { font-size: 13px; }
+  .det-nav { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+  button.ico { min-width: 34px; min-height: 34px; padding: 0; font-size: 18px; line-height: 1; }
+  .infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); border-bottom: 1px solid var(--border); background: #FCFAF6; }
+  .info { padding: var(--s-3) var(--s-6); border-right: 1px solid var(--border); display: grid; gap: 2px; }
+  .info:last-child { border-right: 0; }
+  .info span { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
+  .info b { font-size: 14px; font-weight: 700; }
+  .det-sec { padding: var(--s-5) var(--s-6) 0; }
+  .det-rot { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: var(--s-2); }
+  .det-sec .comp { margin: 0; }
+  .det-acao { display: flex; gap: var(--s-2); flex-wrap: wrap; padding: var(--s-5) var(--s-6); margin-top: var(--s-5); border-top: 1px solid var(--border); background: #FCFAF6; position: sticky; bottom: 0; }
+  .det-acao input { flex: 1; min-width: 220px; }
+  .atalhos { font-size: 12px; color: var(--text-secondary); margin-top: var(--s-2); }
+  td.nw { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .nada { color: #B7AB9A; font-style: italic; font-weight: 500; }
+  kbd { font: 700 11px "Manrope", sans-serif; border: 1px solid #D9CFBF; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: #fff; }
 </style>
 </head>
 <body class="viz-root">
-<div class="wrap">
-  <div class="topo">
-    <div>
-      <h1>Conferência de endereços</h1>
-      <div class="sub" id="atualizado">Carregando…</div>
-    </div>
-    <div class="filtros">
-      <div class="seg" id="periodos" role="group" aria-label="Período">
-        <button data-p="hoje">Hoje</button>
-        <button data-p="7">7 dias</button>
-        <button data-p="30" aria-pressed="true">30 dias</button>
-        <button data-p="90">90 dias</button>
-        <button data-p="tudo">Tudo</button>
+<header class="hero">
+  <div class="wrap">
+    <div class="topo">
+      <div>
+        <div class="marca"><img src="https://cdn.shopify.com/s/files/1/0750/4927/1350/files/verdeHaux.png" alt="Haux"><span class="sep"></span><span class="eyebrow">Operação · Envios</span></div>
+        <h1>Conferência de endereços</h1>
+        <div class="sub" id="atualizado">Carregando…</div>
       </div>
-      <input type="date" id="de" aria-label="De"> <input type="date" id="ate" aria-label="Até">
-      <button id="recarregar" title="Buscar de novo">Atualizar</button>
+      <div class="filtros">
+        <div class="seg" id="periodos" role="group" aria-label="Período">
+          <button data-p="hoje">Hoje</button>
+          <button data-p="7">7 dias</button>
+          <button data-p="30" aria-pressed="true">30 dias</button>
+          <button data-p="90">90 dias</button>
+          <button data-p="tudo">Tudo</button>
+        </div>
+        <input type="date" id="de" aria-label="De"> <input type="date" id="ate" aria-label="Até">
+        <button id="recarregar" class="prim" title="Buscar de novo">Atualizar</button>
+      </div>
     </div>
   </div>
+</header>
 
+<main class="wrap">
   <div id="msg"></div>
 
   <div class="kpis" id="kpis"></div>
 
   <div class="abas" role="tablist">
-    <button role="tab" data-aba="fila" aria-selected="true">Fila para revisar <span id="nfila"></span></button>
+    <button role="tab" data-aba="fila" aria-selected="true">Fila para revisar<span id="nfila"></span></button>
     <button role="tab" data-aba="historico" aria-selected="false">Histórico</button>
     <button role="tab" data-aba="analises" aria-selected="false">Análises</button>
   </div>
 
-  <section id="aba-fila" class="card"></section>
+  <section id="aba-fila"></section>
 
   <section id="aba-historico" class="card" hidden>
-    <div class="filtros" style="margin-bottom:10px">
-      <input type="search" id="busca" placeholder="Buscar pedido, cidade, CEP, rua…" style="min-width:240px">
+    <div class="filtros" style="margin-bottom:16px">
+      <input type="search" id="busca" placeholder="Buscar pedido, cidade, CEP, rua…" style="min-width:200px;flex:1">
       <select id="f-resultado"><option value="">Todos os resultados</option></select>
       <select id="f-motivo"><option value="">Todos os motivos</option></select>
       <select id="f-uf"><option value="">Todas as UFs</option></select>
       <select id="f-tratado"><option value="">Tratados e pendentes</option><option value="nao">Só pendentes</option><option value="sim">Só tratados</option></select>
-      <button id="csv">Exportar CSV</button>
+      <button id="csv">↓ Exportar CSV</button>
     </div>
     <div style="overflow:auto"><table id="tabela"></table></div>
     <div class="pag" id="pag"></div>
@@ -138,25 +273,26 @@
     <div class="grid2">
       <div class="card">
         <h2>Motivos mais comuns</h2>
-        <div class="sub" style="margin-bottom:8px">Pedidos com cada motivo no período (um pedido pode ter mais de um).</div>
+        <div class="sub" style="margin-bottom:12px">Pedidos com cada motivo no período (um pedido pode ter mais de um).</div>
         <div id="graf-motivos"></div>
       </div>
       <div class="card">
         <h2>Por estado</h2>
-        <div class="sub" style="margin-bottom:8px">% dos pedidos daquele estado com algum problema. Estados com menos de 30 pedidos têm base pequena.</div>
+        <div class="sub" style="margin-bottom:12px">% dos pedidos daquele estado com algum problema. Estados com menos de 30 pedidos têm base pequena.</div>
         <div style="overflow:auto"><table id="tab-uf"></table></div>
       </div>
     </div>
     <div class="card">
       <h2>Comparar períodos</h2>
-      <div class="filtros" style="margin-bottom:10px">
-        <span>A:</span><input type="date" id="ca-de"><input type="date" id="ca-ate">
-        <span>B:</span><input type="date" id="cb-de"><input type="date" id="cb-ate">
+      <div class="filtros" style="margin-bottom:16px">
+        <span class="badge r-dif">A</span><input type="date" id="ca-de"><input type="date" id="ca-ate">
+        <span class="badge r-rev" style="margin-left:8px">B</span><input type="date" id="cb-de"><input type="date" id="cb-ate">
       </div>
       <div style="overflow:auto"><table id="tab-comp"></table></div>
     </div>
   </section>
-</div>
+  <div class="rodape">Conferência automática Shopify × Bling · feito para a <img src="https://cdn.shopify.com/s/files/1/0750/4927/1350/files/verdeHaux.png" alt="Haux"></div>
+</main>
 <div class="tip" id="tip"></div>
 
 <script>
@@ -165,10 +301,10 @@ const API = "https://n8n.turbopartners.com.br/webhook/haux-conferencia-dados";
 const LOJA_ADMIN = "shopify://admin";
 const EVENTOS = [ { data: "2026-10-14", nome: "Checkout Ampliado instalado" } ];
 const RESULTADOS = {
-  "Shopify diferente do Bling": { cor: "var(--series-1)", ordem: 1 },
-  "Revisar": { cor: "var(--series-2)", ordem: 2 },
-  "Não importou": { cor: "var(--series-3)", ordem: 3 },
-  "OK": { cor: "var(--neutral)", ordem: 4 },
+  "Shopify diferente do Bling": { cor: "var(--series-1)", ordem: 1, cls: "r-dif" },
+  "Revisar": { cor: "var(--series-2)", ordem: 2, cls: "r-rev" },
+  "Não importou": { cor: "var(--series-3)", ordem: 3, cls: "r-nao" },
+  "OK": { cor: "var(--neutral)", ordem: 4, cls: "r-ok" },
 };
 const PROBLEMA = (r) => r.resultado !== "OK";
 
@@ -199,14 +335,34 @@ async function api(corpo) {
   return j;
 }
 
+// ===== Modo demonstração (?demo): dados fictícios para ver o layout fora do admin =====
+const DEMO = /[?&]demo\b/.test(location.search);
+function dadosDemo() {
+  const cid = [["São Paulo","SP","01310100"],["Rio de Janeiro","RJ","22041001"],["Belo Horizonte","MG","30130000"],["Vitória","ES","29050000"],["Curitiba","PR","80010000"],["Campinas","SP","13010000"],["Niterói","RJ","24020000"],["Porto Alegre","RS","90010000"]];
+  const ruas = ["Rua das Palmeiras","Avenida Brasil","Rua Augusta","Rua do Sol","Alameda Santos","Rua Harmonia","Avenida Atlântica","Rua Verde"];
+  const mot = { "Revisar": [["Número ausente"],["Número com texto","Número repetido no complemento"],["CEP não existe"]], "Shopify diferente do Bling": [["Número diferente no Bling"],["Rua diferente no Bling"],["Cidade não bate com o CEP","Cidade/UF diferente no Bling"]], "Não importou": [["Não importou no Bling"]] };
+  const out = []; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 420; i++) {
+    const d = new Date(); d.setDate(d.getDate() - Math.floor(rnd() * 130)); d.setHours(8 + Math.floor(rnd() * 14), Math.floor(rnd() * 60));
+    const antes = d < new Date("2026-10-14T00:00:00");
+    const x = rnd(); const res = x < (antes ? 0.22 : 0.09) ? "Revisar" : x < (antes ? 0.3 : 0.13) ? "Shopify diferente do Bling" : x < (antes ? 0.32 : 0.14) ? "Não importou" : "OK";
+    const [cidade, uf, cep] = cid[Math.floor(rnd() * cid.length)]; const rua = ruas[Math.floor(rnd() * ruas.length)]; const n = String(10 + Math.floor(rnd() * 990));
+    const s = { rua, numero: res === "Revisar" ? "" : n, complemento: rnd() < .4 ? "Apto " + (1 + Math.floor(rnd() * 120)) : "", bairro: "Centro", cidade, uf, cep };
+    const b = res === "Não importou" ? null : { ...s, numero: res === "Shopify diferente do Bling" ? String(Number(n) + 3) : s.numero };
+    const ms = mot[res] ? mot[res][Math.floor(rnd() * mot[res].length)] : [];
+    out.push({ id: String(i), pedido_id: String(7000000000000 + i), pedido: "#" + (3500 + i), data_pedido: d.toISOString(), resultado: res, motivos: ms, uf, cidade, cep, frete: rnd() < .5 ? "Sedex" : "PAC", shopify: s, bling: b, bling_pedido: b ? String(10000 + i) : "", nf_situacao: b ? "Pendente" : "", cep_correios: { rua, bairro: "Centro", cidade, uf }, tratado: res !== "OK" && rnd() < .35 });
+  }
+  return out;
+}
+
 async function carregar() {
   $("#msg").innerHTML = "";
   $("#atualizado").textContent = "Carregando…";
   try {
-    const j = await api({ acao: "listar" });
+    const j = DEMO ? { registros: dadosDemo() } : await api({ acao: "listar" });
     TODOS = (j.registros || []).map((r) => ({ ...r, motivos: r.motivos || [], dia: r.data_pedido ? diaLocal(r.data_pedido) : "" }));
     TODOS.sort((a, b) => (b.data_pedido || "").localeCompare(a.data_pedido || ""));
-    $("#atualizado").textContent = fmtN(TODOS.length) + " pedidos conferidos · atualizado " + fmtData(new Date().toISOString());
+    $("#atualizado").textContent = (DEMO ? "DEMONSTRAÇÃO com dados fictícios · " : "") + fmtN(TODOS.length) + " pedidos conferidos · atualizado " + fmtData(new Date().toISOString());
     montarFiltros();
     render();
   } catch (e) {
@@ -242,9 +398,8 @@ document.querySelectorAll(".abas button").forEach((b) => b.addEventListener("cli
 }));
 
 function badge(res) {
-  const c = (RESULTADOS[res] || RESULTADOS.OK).cor;
-  const ic = res === "OK" ? "✓" : "!";
-  return '<span class="badge"><i style="background:' + c + '"></i>' + ic + " " + esc(res) + "</span>";
+  const R = RESULTADOS[res] || RESULTADOS.OK;
+  return '<span class="badge ' + R.cls + '"><i style="background:' + (res === "OK" ? "var(--haux)" : R.cor) + '"></i>' + esc(res) + "</span>";
 }
 const linkPedido = (r) => '<a href="' + LOJA_ADMIN + "/orders/" + esc(r.pedido_id) + '" target="_top">' + esc(r.pedido) + "</a>";
 
@@ -254,14 +409,15 @@ function renderKpis(lista) {
   const dif = lista.filter((r) => r.resultado === "Shopify diferente do Bling").length;
   const nao = lista.filter((r) => r.resultado === "Não importou").length;
   const fila = TODOS.filter((r) => PROBLEMA(r) && !r.tratado).length;
-  const k = (rot, val, det) => '<div class="card kpi" style="margin:0"><div class="rot">' + rot + '</div><div class="val">' + val + '</div><div class="det">' + det + "</div></div>";
+  const k = (rot, val, det, cor, extra) => '<div class="kpi' + (extra ? " " + extra : "") + '"' + (extra ? ' role="button" tabindex="0" id="kpi-fila"' : "") + '><div class="rot">' + (cor ? '<i style="background:' + cor + '"></i>' : "") + rot + '</div><div class="val">' + val + '</div><div class="det">' + det + "</div></div>";
   $("#kpis").innerHTML =
-    k("Pedidos conferidos", fmtN(n), "no período") +
-    k("Com algum problema", fmtP(prob / n), fmtN(prob) + " pedidos") +
-    k("Shopify ≠ Bling", fmtN(dif), "endereço mudou no caminho") +
-    k("Não importou no Bling", fmtN(nao), "até a conferência") +
-    k("Na fila para revisar", fmtN(fila), "pendentes, qualquer data");
-  $("#nfila").textContent = fila ? "(" + fila + ")" : "";
+    k("Pedidos conferidos", fmtN(n), "no período", "var(--haux)") +
+    k("Com algum problema", n ? fmtP(prob / n) : "—", fmtN(prob) + " pedidos", "var(--pessego)") +
+    k("Shopify ≠ Bling", fmtN(dif), "endereço mudou no caminho", "var(--series-1)") +
+    k("Não importou no Bling", fmtN(nao), "até a conferência", "var(--series-3)") +
+    k("Na fila para revisar", fmtN(fila), fila ? "pendentes · clique para ver" : "nada pendente", "", "destaque");
+  $("#nfila").innerHTML = fila ? '<span class="cont">' + fmtN(fila) + "</span>" : "";
+  const kf = $("#kpi-fila"); if (kf) { const ir = () => document.querySelector('.abas button[data-aba="fila"]').click(); kf.onclick = ir; kf.onkeydown = (e) => { if (e.key === "Enter") ir(); }; }
 }
 
 // ===== Fila =====
@@ -269,38 +425,108 @@ const CAMPOS = [["rua", "Rua"], ["numero", "Número"], ["complemento", "Compleme
 function comparativo(r) {
   const s = r.shopify || {}, b = r.bling || null;
   const norm = (v) => String(v || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\W+/g, " ").trim();
-  let h = '<div class="comp"><div class="h"></div><div class="h">Cliente digitou (Shopify)</div><div class="h">Está no Bling</div>';
+  let h = '<div class="comp"><div class="col"></div><div class="col">Cliente digitou (Shopify)</div><div class="col">Está no Bling</div>';
   for (const [k, rot] of CAMPOS) {
     const dif = b && norm(s[k]) !== norm(b[k]);
-    h += '<div class="h">' + rot + "</div><div>" + esc(s[k]) + '</div><div class="' + (dif ? "dif" : "") + '">' + (b ? esc(b[k]) : "—") + "</div>";
+    const v = (x) => (x == null || String(x).trim() === "") ? '<span class="nada">vazio</span>' : esc(x);
+    h += '<div class="h">' + rot + "</div><div>" + v(s[k]) + '</div><div class="' + (dif ? "dif" : "") + '">' + (b ? v(b[k]) : "—") + "</div>";
   }
-  if (r.cep_correios && r.cep_correios.rua) h += '<div class="h">CEP nos Correios</div><div style="grid-column: span 2">' + esc([r.cep_correios.rua, r.cep_correios.bairro, r.cep_correios.cidade + "/" + r.cep_correios.uf].filter(Boolean).join(", ")) + "</div>";
+  if (r.cep_correios && r.cep_correios.rua) h += '<div class="h">CEP nos Correios</div><div class="full">' + esc([r.cep_correios.rua, r.cep_correios.bairro, r.cep_correios.cidade + "/" + r.cep_correios.uf].filter(Boolean).join(", ")) + "</div>";
   return h + "</div>";
 }
+let filaSel = null, filaRes = "", filaQ = "";
+function filaLista() {
+  return TODOS.filter((r) => PROBLEMA(r) && !r.tratado);
+}
+function filaVisivel() {
+  const q = filaQ.trim().toLowerCase();
+  return filaLista().filter((r) => (!filaRes || r.resultado === filaRes) &&
+    (!q || JSON.stringify([r.pedido, r.cidade, r.uf, r.cep, r.motivos, r.shopify, r.bling_pedido]).toLowerCase().includes(q)));
+}
 function renderFila() {
-  const fila = TODOS.filter((r) => PROBLEMA(r) && !r.tratado);
-  if (!fila.length) { $("#aba-fila").innerHTML = '<div class="vazio">Nenhum pedido pendente. 🎉</div>'; return; }
-  $("#aba-fila").innerHTML = fila.map((r) =>
-    '<div class="fila-item" data-id="' + esc(r.id) + '">' +
-      '<div class="linha"><strong>' + linkPedido(r) + "</strong>" + badge(r.resultado) +
-      '<span class="sub">' + fmtData(r.data_pedido) + " · " + esc(r.cidade) + "/" + esc(r.uf) + (r.frete ? " · " + esc(r.frete) : "") + (r.bling_pedido ? " · Bling nº " + esc(r.bling_pedido) : "") + (r.nf_situacao ? " · NF: " + esc(r.nf_situacao) : "") + "</span></div>" +
-      '<div style="margin-top:6px">' + r.motivos.map((m) => '<span class="tag">' + esc(m) + "</span>").join("") + "</div>" +
-      comparativo(r) +
-      '<div class="linha"><input type="text" class="obs" placeholder="Observação (opcional): o que foi corrigido" style="flex:1;min-width:220px;border:1px solid #8a8a8a;border-radius:8px;padding:5px 8px">' +
-      '<button class="prim tratar">Marcar como corrigido</button></div>' +
-    "</div>").join("");
-  document.querySelectorAll(".tratar").forEach((btn) => btn.addEventListener("click", async () => {
-    const item = btn.closest(".fila-item"); const id = item.dataset.id; const obs = item.querySelector(".obs").value;
+  const todos = filaLista();
+  const box = $("#aba-fila");
+  if (!todos.length) { box.innerHTML = '<div class="vazio grande"><strong>Tudo certo por aqui</strong>Nenhum pedido pendente de revisão.</div>'; return; }
+  if (!box.querySelector(".fila-layout")) {
+    box.innerHTML =
+      '<div class="fila-layout">' +
+        '<aside class="fila-lista">' +
+          '<div class="fila-ferr">' +
+            '<input type="search" id="fila-busca" placeholder="Buscar nº, cidade, CEP, motivo…" aria-label="Buscar na fila">' +
+            '<div class="chips" id="fila-chips" role="group" aria-label="Filtrar por resultado"></div>' +
+          "</div>" +
+          '<div class="fila-itens" id="fila-itens" role="listbox" aria-label="Pedidos para revisar"></div>' +
+        "</aside>" +
+        '<section class="fila-det" id="fila-det" aria-live="polite"></section>' +
+      "</div>";
+    $("#fila-busca").addEventListener("input", (e) => { filaQ = e.target.value; renderFilaLista(); renderFilaDetalhe(); });
+  }
+  renderFilaLista(); renderFilaDetalhe();
+}
+function renderFilaLista() {
+  const todos = filaLista();
+  const cont = (k) => todos.filter((r) => !k || r.resultado === k).length;
+  const ops = [["", "Todos"], ["Shopify diferente do Bling", "Shopify ≠ Bling"], ["Revisar", "Revisar"], ["Não importou", "Não importou"]];
+  $("#fila-chips").innerHTML = ops.filter(([k]) => !k || cont(k)).map(([k, rot]) =>
+    '<button class="chip" data-k="' + esc(k) + '" aria-pressed="' + (filaRes === k) + '">' + (k ? '<i style="background:' + RESULTADOS[k].cor + '"></i>' : "") + esc(rot) + '<b>' + fmtN(cont(k)) + "</b></button>").join("");
+  $("#fila-chips").querySelectorAll(".chip").forEach((c) => c.onclick = () => { filaRes = c.dataset.k; renderFilaLista(); renderFilaDetalhe(); });
+  const vis = filaVisivel();
+  if (!vis.some((r) => r.id === filaSel)) filaSel = vis.length ? vis[0].id : null;
+  $("#fila-itens").innerHTML = vis.length ? vis.map((r) => {
+    const m = r.motivos || [];
+    return '<button class="fi" role="option" data-id="' + esc(r.id) + '" aria-selected="' + (r.id === filaSel) + '" style="--cor:' + (RESULTADOS[r.resultado] || RESULTADOS.OK).cor + '">' +
+      '<span class="fi-l1"><strong>' + esc(r.pedido) + '</strong><span class="fi-dt">' + esc(fmtCurto(r.data_pedido)) + "</span></span>" +
+      '<span class="fi-l2">' + esc(r.cidade || "—") + "/" + esc(r.uf || "") + "</span>" +
+      '<span class="fi-l3">' + esc(m[0] || r.resultado) + (m.length > 1 ? ' <em>+' + (m.length - 1) + "</em>" : "") + "</span></button>";
+  }).join("") : '<div class="vazio">Nada encontrado.</div>';
+  $("#fila-itens").querySelectorAll(".fi").forEach((el) => el.onclick = () => { filaSel = el.dataset.id; marcaSel(); renderFilaDetalhe(); });
+}
+function marcaSel() {
+  $("#fila-itens").querySelectorAll(".fi").forEach((el) => el.setAttribute("aria-selected", String(el.dataset.id === filaSel)));
+  const at = $("#fila-itens").querySelector('.fi[aria-selected="true"]'); if (at) at.scrollIntoView({ block: "nearest" });
+}
+function moveSel(d) {
+  const vis = filaVisivel(); const i = vis.findIndex((r) => r.id === filaSel);
+  const n = vis[Math.min(vis.length - 1, Math.max(0, i + d))]; if (!n) return;
+  filaSel = n.id; marcaSel(); renderFilaDetalhe();
+}
+const fmtCurto = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "") : "";
+function renderFilaDetalhe() {
+  const vis = filaVisivel(); const r = vis.find((x) => x.id === filaSel);
+  if (!r) { $("#fila-det").innerHTML = '<div class="vazio">Selecione um pedido na lista.</div>'; return; }
+  const i = vis.indexOf(r);
+  const info = (rot, val) => val ? '<div class="info"><span>' + rot + "</span><b>" + val + "</b></div>" : "";
+  $("#fila-det").innerHTML =
+    '<div class="det-cab" style="--cor:' + (RESULTADOS[r.resultado] || RESULTADOS.OK).cor + '">' +
+      '<div class="det-tit"><span class="det-num">' + esc(r.pedido) + "</span>" + badge(r.resultado) +
+        '<a class="det-link" href="' + LOJA_ADMIN + "/orders/" + esc(r.pedido_id) + '" target="_top">Abrir pedido ↗</a></div>' +
+      '<div class="det-nav"><button class="ico" id="ant-f" title="Anterior (↑)" ' + (i <= 0 ? "disabled" : "") + '>‹</button><span>' + (i + 1) + " de " + fmtN(vis.length) + '</span><button class="ico" id="prox-f" title="Próximo (↓)" ' + (i >= vis.length - 1 ? "disabled" : "") + ">›</button></div>" +
+    "</div>" +
+    '<div class="infos">' + info("Data", esc(fmtData(r.data_pedido))) + info("Destino", esc(r.cidade) + "/" + esc(r.uf)) + info("Frete", esc(r.frete)) + info("Bling", r.bling_pedido ? "nº " + esc(r.bling_pedido) : "não encontrado") + info("Nota fiscal", esc(r.nf_situacao)) + "</div>" +
+    '<div class="det-sec"><div class="det-rot">O que chamou atenção</div>' + (r.motivos.length ? r.motivos.map((m) => '<span class="tag">' + esc(m) + "</span>").join("") : '<span class="sub">' + esc(r.resultado) + "</span>") + "</div>" +
+    '<div class="det-sec"><div class="det-rot">Endereço</div>' + comparativo(r) + "</div>" +
+    '<div class="det-acao"><input type="text" class="obs" id="obs-f" placeholder="Observação (opcional): o que foi corrigido">' +
+      '<button class="prim tratar" id="tratar-f">✓ Marcar como corrigido</button></div>';
+  $("#ant-f").onclick = () => moveSel(-1); $("#prox-f").onclick = () => moveSel(1);
+  $("#obs-f").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#tratar-f").click(); });
+  $("#tratar-f").onclick = async () => {
+    const btn = $("#tratar-f"); const obs = $("#obs-f").value; const id = r.id;
+    const prox = vis[i + 1] || vis[i - 1];
     btn.disabled = true; btn.textContent = "Salvando…";
     try {
-      const j = await api({ acao: "tratar", id, observacao: obs });
-      const r = TODOS.find((x) => x.id === id);
+      const j = DEMO ? {} : await api({ acao: "tratar", id, observacao: obs });
       Object.assign(r, { tratado: true, tratado_em: j.tratado_em || new Date().toISOString(), tratado_por: j.tratado_por || "", observacao: obs });
-      if (window.shopify && shopify.toast) shopify.toast.show("Pedido " + r.pedido + " marcado como corrigido");
+      if (window.shopify && shopify.toast) { try { shopify.toast.show("Pedido " + r.pedido + " marcado como corrigido"); } catch (e) {} }
+      filaSel = prox ? prox.id : null;
       render();
-    } catch (e) { btn.disabled = false; btn.textContent = "Marcar como corrigido"; alert("Não salvou: " + e.message); }
-  }));
+    } catch (e) { btn.disabled = false; btn.textContent = "✓ Marcar como corrigido"; alert("Não salvou: " + e.message); }
+  };
 }
+document.addEventListener("keydown", (e) => {
+  if ($("#aba-fila").hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); moveSel(1); }
+  if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); moveSel(-1); }
+});
 
 // ===== Histórico =====
 function montarFiltros() {
@@ -323,12 +549,12 @@ function renderHistorico() {
   $("#tabela").innerHTML = "<thead><tr><th>Pedido</th><th>Data</th><th>Resultado</th><th>Motivos</th><th>Cidade/UF</th><th>Endereço (Shopify)</th><th>Endereço (Bling)</th><th>Tratado</th></tr></thead><tbody>" +
     (pg.length ? pg.map((r) => {
       const s = r.shopify || {}, b = r.bling || {};
-      return "<tr><td>" + linkPedido(r) + "</td><td>" + fmtData(r.data_pedido) + "</td><td>" + badge(r.resultado) + "</td><td>" + r.motivos.map((m) => '<span class="tag">' + esc(m) + "</span>").join("") +
+      return "<tr><td>" + linkPedido(r) + "</td><td class=\"nw\">" + fmtData(r.data_pedido) + "</td><td>" + badge(r.resultado) + "</td><td>" + r.motivos.map((m) => '<span class="tag">' + esc(m) + "</span>").join("") +
         "</td><td>" + esc(r.cidade) + "/" + esc(r.uf) + "</td><td>" + esc([s.rua, s.numero, s.complemento, s.bairro].filter(Boolean).join(", ")) +
         "</td><td>" + esc(r.bling ? [b.rua, b.numero, b.complemento, b.bairro].filter(Boolean).join(", ") : "—") +
-        "</td><td>" + (r.tratado ? "✓ " + esc(fmtData(r.tratado_em)) + (r.observacao ? '<div class="sub">' + esc(r.observacao) + "</div>" : "") : "") + "</td></tr>";
+        "</td><td>" + (r.tratado ? '<span class="badge r-ok"><i style="background:var(--haux)"></i>' + esc(fmtData(r.tratado_em)) + "</span>" + (r.observacao ? '<div class="sub">' + esc(r.observacao) + "</div>" : "") : "") + "</td></tr>";
     }).join("") : '<tr><td colspan="8" class="vazio">Nada encontrado com esses filtros.</td></tr>') + "</tbody>";
-  $("#pag").innerHTML = '<span class="sub">' + fmtN(l.length) + " pedidos</span>" + (tot > 1 ? '<button id="ant" ' + (pagina <= 1 ? "disabled" : "") + '>‹</button><span>' + pagina + " de " + tot + '</span><button id="prox" ' + (pagina >= tot ? "disabled" : "") + ">›</button>" : "");
+  $("#pag").innerHTML = '<span class="sub" style="margin-right:auto">' + fmtN(l.length) + " pedidos</span>" + (tot > 1 ? '<button id="ant" ' + (pagina <= 1 ? "disabled" : "") + '>‹</button><span>' + pagina + " de " + tot + '</span><button id="prox" ' + (pagina >= tot ? "disabled" : "") + ">›</button>" : "");
   if ($("#ant")) { $("#ant").onclick = () => { pagina--; renderHistorico(); }; $("#prox").onclick = () => { pagina++; renderHistorico(); }; }
 }
 $("#csv").addEventListener("click", () => {
@@ -346,12 +572,12 @@ const escondeTip = () => { tip.style.display = "none"; };
 
 function renderDia(lista) {
   const series = ["Shopify diferente do Bling", "Revisar", "Não importou", "OK"];
-  $("#leg-dia").innerHTML = series.map((s) => '<span><i style="background:' + RESULTADOS[s].cor + '"></i>' + esc(s) + "</span>").join("") + '<span style="color:var(--text-secondary)">┊ evento</span>';
+  $("#leg-dia").innerHTML = series.map((s) => '<span><i style="background:' + RESULTADOS[s].cor + '"></i>' + esc(s) + "</span>").join("") + '<span style="color:var(--haux-escuro)">┊ evento</span>';
   if (!lista.length) { $("#graf-dia").innerHTML = '<div class="vazio">Sem pedidos no período.</div>'; return; }
   const dias = []; let d0 = periodo.de || lista.map((r) => r.dia).sort()[0], d1 = periodo.ate || hojeStr();
   for (let d = d0, i = 0; d <= d1 && i < 400; d = somaDias(d, 1), i++) dias.push(d);
   const por = {}; dias.forEach((d) => (por[d] = { total: 0 })); lista.forEach((r) => { if (por[r.dia]) { por[r.dia][r.resultado] = (por[r.dia][r.resultado] || 0) + 1; por[r.dia].total++; } });
-  const W = Math.max(600, $("#graf-dia").clientWidth || 900), H = 220, ml = 34, mb = 24, mt = 10, w = W - ml - 8, h = H - mb - mt;
+  const W = Math.max(600, $("#graf-dia").clientWidth || 900), H = 240, ml = 34, mb = 24, mt = 10, w = W - ml - 8, h = H - mb - mt;
   const max = Math.max(1, ...dias.map((d) => por[d].total)); const passo = max <= 5 ? 1 : Math.ceil(max / 4);
   const bw = w / dias.length, larg = Math.max(2, Math.min(28, bw - 2));
   let s = '<svg width="100%" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Pedidos por dia, por resultado">';
@@ -370,7 +596,7 @@ function renderDia(lista) {
     s += '<rect class="hit" data-d="' + d + '" x="' + (ml + i * bw) + '" y="' + mt + '" width="' + bw + '" height="' + h + '" fill="transparent"/>';
     if (i % cadaRot === 0) s += '<text x="' + (ml + i * bw + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + d.slice(8, 10) + "/" + d.slice(5, 7) + "</text>";
   });
-  EVENTOS.forEach((ev) => { const i = dias.indexOf(ev.data); if (i >= 0) { const x = ml + i * bw; s += '<line x1="' + x + '" x2="' + x + '" y1="' + mt + '" y2="' + (mt + h) + '" stroke="var(--text-secondary)" stroke-dasharray="3 3"/>' + (x > W - 190 ? '<text x="' + (x - 4) + '" y="' + (mt + 10) + '" text-anchor="end">' : '<text x="' + (x + 4) + '" y="' + (mt + 10) + '">') + esc(ev.nome) + "</text>"; } });
+  EVENTOS.forEach((ev) => { const i = dias.indexOf(ev.data); if (i >= 0) { const x = ml + i * bw; s += '<line x1="' + x + '" x2="' + x + '" y1="' + mt + '" y2="' + (mt + h) + '" stroke="var(--haux-escuro)" stroke-dasharray="4 4"/>' + (x > W - 190 ? '<text x="' + (x - 4) + '" y="' + (mt + 10) + '" text-anchor="end">' : '<text x="' + (x + 4) + '" y="' + (mt + 10) + '">') + esc(ev.nome) + "</text>"; } });
   s += "</svg>";
   $("#graf-dia").innerHTML = s;
   $("#graf-dia").querySelectorAll(".hit").forEach((r) => {
