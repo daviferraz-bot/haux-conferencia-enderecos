@@ -31,7 +31,7 @@
     --text-primary: #2B2622;
     --text-secondary: #74685E;
     /* Séries (validadas p/ daltonismo) */
-    --series-1: #00968F; /* Shopify diferente do Bling */
+    --series-1: #00968F;
     --series-2: #D9683A; /* Revisar */
     --series-3: #8A6BB8; /* Não importou */
     --neutral: #D3DDD9;  /* OK */
@@ -85,7 +85,7 @@
 
   /* ---------- KPIs ---------- */
   main.wrap { padding-top: var(--s-6); padding-bottom: var(--s-8); }
-  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-3); margin-bottom: var(--s-6); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); margin-bottom: var(--s-6); }
   .kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s-4) var(--s-5); box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 2px; }
   .kpi .rot { color: var(--text-secondary); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; display: flex; align-items: center; gap: 6px; }
   .kpi .rot i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
@@ -96,7 +96,7 @@
   .kpi.destaque .val { color: #fff; }
   .kpi.destaque:hover { background: #005663; }
 
-  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   /* ---------- Abas ---------- */
   .abas { display: inline-flex; gap: 4px; margin-bottom: var(--s-4); background: #F1ECE2; border-radius: var(--r-full); padding: 4px; }
@@ -134,6 +134,7 @@
   .comp .col { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--haux-escuro); background: var(--haux-menta); }
   .comp .dif { background: var(--pessego-claro); font-weight: 800; color: var(--terra); position: relative; }
   .comp .dif::after { content: "≠"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--series-2); }
+  .comp .leve { color: var(--text-secondary); }
   .comp .full { grid-column: span 2; color: var(--text-secondary); }
   .acoes { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
   .acoes input { flex: 1; min-width: 240px; }
@@ -206,6 +207,7 @@
   .det-sec { padding: var(--s-5) var(--s-6) 0; }
   .det-rot { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: var(--s-2); }
   .det-sec .comp { margin: 0; }
+  .outras { margin-top: var(--s-2); font-size: 12px; color: var(--text-secondary); }
   .det-acao { display: flex; gap: var(--s-2); flex-wrap: wrap; padding: var(--s-5) var(--s-6); margin-top: var(--s-5); border-top: 1px solid var(--border); background: #FCFAF6; position: sticky; bottom: 0; }
   .det-acao input { flex: 1; min-width: 220px; }
   .atalhos { font-size: 12px; color: var(--text-secondary); margin-top: var(--s-2); }
@@ -273,12 +275,12 @@
     <div class="grid2">
       <div class="card">
         <h2>Motivos mais comuns</h2>
-        <div class="sub" style="margin-bottom:12px">Pedidos com cada motivo no período (um pedido pode ter mais de um).</div>
+        <div class="sub" style="margin-bottom:12px">Problemas que podem impedir a entrega, no período (um pedido pode ter mais de um).</div>
         <div id="graf-motivos"></div>
       </div>
       <div class="card">
         <h2>Por estado</h2>
-        <div class="sub" style="margin-bottom:12px">% dos pedidos daquele estado com algum problema. Estados com menos de 30 pedidos têm base pequena.</div>
+        <div class="sub" style="margin-bottom:12px">% dos pedidos daquele estado com problema na entrega ou que não importaram. Estados com menos de 30 pedidos têm base pequena.</div>
         <div style="overflow:auto"><table id="tab-uf"></table></div>
       </div>
     </div>
@@ -301,10 +303,17 @@ const API = "https://n8n.turbopartners.com.br/webhook/haux-conferencia-dados";
 const LOJA_ADMIN = "shopify://admin";
 const EVENTOS = [ { data: "2026-10-14", nome: "Checkout Ampliado instalado" } ];
 const RESULTADOS = {
-  "Shopify diferente do Bling": { cor: "var(--series-1)", ordem: 1, cls: "r-dif" },
-  "Revisar": { cor: "var(--series-2)", ordem: 2, cls: "r-rev" },
-  "Não importou": { cor: "var(--series-3)", ordem: 3, cls: "r-nao" },
-  "OK": { cor: "var(--neutral)", ordem: 4, cls: "r-ok" },
+  "Problema na entrega": { cor: "var(--series-2)", ordem: 1, cls: "r-rev" },
+  "Não importou": { cor: "var(--series-3)", ordem: 2, cls: "r-nao" },
+  "OK": { cor: "var(--neutral)", ordem: 3, cls: "r-ok" },
+};
+// Qual campo da etiqueta cada problema aponta (para destacar na comparação)
+const CAMPO_DO_PROBLEMA = {
+  "Número sumiu na etiqueta": ["numero"], "Número errado na etiqueta": ["numero"], "Endereço sem número": ["numero"],
+  "Etiqueta sem nome de rua": ["rua"], "CEP é de outra rua": ["rua", "cep"],
+  "Complemento (apto/bloco) não foi para a etiqueta": ["complemento"],
+  "Etiqueta sem cidade": ["cidade"], "CEP é de outra cidade": ["cidade", "cep"], "CEP é de outro estado": ["uf", "cep"],
+  "CEP não encontrado nos Correios": ["cep"],
 };
 const PROBLEMA = (r) => r.resultado !== "OK";
 
@@ -340,17 +349,17 @@ const DEMO = /[?&]demo\b/.test(location.search);
 function dadosDemo() {
   const cid = [["São Paulo","SP","01310100"],["Rio de Janeiro","RJ","22041001"],["Belo Horizonte","MG","30130000"],["Vitória","ES","29050000"],["Curitiba","PR","80010000"],["Campinas","SP","13010000"],["Niterói","RJ","24020000"],["Porto Alegre","RS","90010000"]];
   const ruas = ["Rua das Palmeiras","Avenida Brasil","Rua Augusta","Rua do Sol","Alameda Santos","Rua Harmonia","Avenida Atlântica","Rua Verde"];
-  const mot = { "Revisar": [["Número ausente"],["Número com texto","Número repetido no complemento"],["CEP não existe"]], "Shopify diferente do Bling": [["Número diferente no Bling"],["Rua diferente no Bling"],["Cidade não bate com o CEP","Cidade/UF diferente no Bling"]], "Não importou": [["Não importou no Bling"]] };
+  const mot = { "Problema na entrega": [["Número sumiu na etiqueta"],["Número errado na etiqueta"],["Complemento (apto/bloco) não foi para a etiqueta"],["CEP é de outra rua"]], "Não importou": [["Não importou no Bling"]] };
   const out = []; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   for (let i = 0; i < 420; i++) {
     const d = new Date(); d.setDate(d.getDate() - Math.floor(rnd() * 130)); d.setHours(8 + Math.floor(rnd() * 14), Math.floor(rnd() * 60));
     const antes = d < new Date("2026-10-14T00:00:00");
-    const x = rnd(); const res = x < (antes ? 0.22 : 0.09) ? "Revisar" : x < (antes ? 0.3 : 0.13) ? "Shopify diferente do Bling" : x < (antes ? 0.32 : 0.14) ? "Não importou" : "OK";
+    const x = rnd(); const res = x < (antes ? 0.09 : 0.05) ? "Problema na entrega" : x < (antes ? 0.1 : 0.06) ? "Não importou" : "OK";
     const [cidade, uf, cep] = cid[Math.floor(rnd() * cid.length)]; const rua = ruas[Math.floor(rnd() * ruas.length)]; const n = String(10 + Math.floor(rnd() * 990));
-    const s = { rua, numero: res === "Revisar" ? "" : n, complemento: rnd() < .4 ? "Apto " + (1 + Math.floor(rnd() * 120)) : "", bairro: "Centro", cidade, uf, cep };
-    const b = res === "Não importou" ? null : { ...s, numero: res === "Shopify diferente do Bling" ? String(Number(n) + 3) : s.numero };
+    const s = { rua, numero: n, complemento: rnd() < .4 ? "Apto " + (1 + Math.floor(rnd() * 120)) : "", bairro: "Centro", cidade, uf, cep };
+    const b = res === "Não importou" ? null : { ...s, numero: res === "Problema na entrega" ? "" : s.numero };
     const ms = mot[res] ? mot[res][Math.floor(rnd() * mot[res].length)] : [];
-    out.push({ id: String(i), pedido_id: String(7000000000000 + i), pedido: "#" + (3500 + i), data_pedido: d.toISOString(), resultado: res, motivos: ms, uf, cidade, cep, frete: rnd() < .5 ? "Sedex" : "PAC", shopify: s, bling: b, bling_pedido: b ? String(10000 + i) : "", nf_situacao: b ? "Pendente" : "", cep_correios: { rua, bairro: "Centro", cidade, uf }, tratado: res !== "OK" && rnd() < .35 });
+    out.push({ id: String(i), pedido_id: String(7000000000000 + i), pedido: "#" + (3500 + i), data_pedido: d.toISOString(), resultado: res, motivos: ms, uf, cidade, cep, frete: rnd() < .5 ? "Sedex" : "PAC", shopify: s, bling: b, bling_pedido: b ? String(10000 + i) : "", nf_situacao: b ? "Pendente" : "", cep_correios: { rua, bairro: "Centro", cidade, uf }, diferencas: rnd() < .2 ? ["Bairro diferente no Bling"] : [], tratado: res !== "OK" && rnd() < .35 });
   }
   return out;
 }
@@ -405,15 +414,13 @@ const linkPedido = (r) => '<a href="' + LOJA_ADMIN + "/orders/" + esc(r.pedido_i
 
 // ===== KPIs =====
 function renderKpis(lista) {
-  const n = lista.length, prob = lista.filter(PROBLEMA).length;
-  const dif = lista.filter((r) => r.resultado === "Shopify diferente do Bling").length;
+  const n = lista.length, prob = lista.filter((r) => r.resultado === "Problema na entrega").length;
   const nao = lista.filter((r) => r.resultado === "Não importou").length;
   const fila = TODOS.filter((r) => PROBLEMA(r) && !r.tratado).length;
   const k = (rot, val, det, cor, extra) => '<div class="kpi' + (extra ? " " + extra : "") + '"' + (extra ? ' role="button" tabindex="0" id="kpi-fila"' : "") + '><div class="rot">' + (cor ? '<i style="background:' + cor + '"></i>' : "") + rot + '</div><div class="val">' + val + '</div><div class="det">' + det + "</div></div>";
   $("#kpis").innerHTML =
     k("Pedidos conferidos", fmtN(n), "no período", "var(--haux)") +
-    k("Com algum problema", n ? fmtP(prob / n) : "—", fmtN(prob) + " pedidos", "var(--pessego)") +
-    k("Shopify ≠ Bling", fmtN(dif), "endereço mudou no caminho", "var(--series-1)") +
+    k("Problema na entrega", n ? fmtP(prob / n) : "—", fmtN(prob) + " pedidos que podem não chegar", "var(--series-2)") +
     k("Não importou no Bling", fmtN(nao), "até a conferência", "var(--series-3)") +
     k("Na fila para revisar", fmtN(fila), fila ? "pendentes · clique para ver" : "nada pendente", "", "destaque");
   $("#nfila").innerHTML = fila ? '<span class="cont">' + fmtN(fila) + "</span>" : "";
@@ -424,14 +431,15 @@ function renderKpis(lista) {
 const CAMPOS = [["rua", "Rua"], ["numero", "Número"], ["complemento", "Complemento"], ["bairro", "Bairro"], ["cidade", "Cidade"], ["uf", "UF"], ["cep", "CEP"]];
 function comparativo(r) {
   const s = r.shopify || {}, b = r.bling || null;
-  const norm = (v) => String(v || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\W+/g, " ").trim();
-  let h = '<div class="comp"><div class="col"></div><div class="col">Cliente digitou (Shopify)</div><div class="col">Está no Bling</div>';
+  const norm = (v) => String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\W+/g, " ").trim();
+  const quentes = new Set((r.motivos || []).flatMap((m) => CAMPO_DO_PROBLEMA[m] || []));
+  let h = '<div class="comp"><div class="col"></div><div class="col">Cliente digitou (Shopify)</div><div class="col">Vai na etiqueta (Bling)</div>';
   for (const [k, rot] of CAMPOS) {
-    const dif = b && norm(s[k]) !== norm(b[k]);
     const v = (x) => (x == null || String(x).trim() === "") ? '<span class="nada">vazio</span>' : esc(x);
-    h += '<div class="h">' + rot + "</div><div>" + v(s[k]) + '</div><div class="' + (dif ? "dif" : "") + '">' + (b ? v(b[k]) : "—") + "</div>";
+    const cls = !b ? "" : quentes.has(k) ? "dif" : norm(s[k]) !== norm(b[k]) ? "leve" : "";
+    h += '<div class="h">' + rot + "</div><div>" + v(s[k]) + '</div><div class="' + cls + '">' + (b ? v(b[k]) : "—") + "</div>";
   }
-  if (r.cep_correios && r.cep_correios.rua) h += '<div class="h">CEP nos Correios</div><div class="full">' + esc([r.cep_correios.rua, r.cep_correios.bairro, r.cep_correios.cidade + "/" + r.cep_correios.uf].filter(Boolean).join(", ")) + "</div>";
+  if (r.cep_correios && (r.cep_correios.rua || r.cep_correios.cidade)) h += '<div class="h">CEP nos Correios</div><div class="full">' + esc([r.cep_correios.rua, r.cep_correios.bairro, r.cep_correios.cidade + "/" + r.cep_correios.uf].filter(Boolean).join(", ")) + "</div>";
   return h + "</div>";
 }
 let filaSel = null, filaRes = "", filaQ = "";
@@ -466,7 +474,7 @@ function renderFila() {
 function renderFilaLista() {
   const todos = filaLista();
   const cont = (k) => todos.filter((r) => !k || r.resultado === k).length;
-  const ops = [["", "Todos"], ["Shopify diferente do Bling", "Shopify ≠ Bling"], ["Revisar", "Revisar"], ["Não importou", "Não importou"]];
+  const ops = [["", "Todos"], ["Problema na entrega", "Problema na entrega"], ["Não importou", "Não importou"]];
   $("#fila-chips").innerHTML = ops.filter(([k]) => !k || cont(k)).map(([k, rot]) =>
     '<button class="chip" data-k="' + esc(k) + '" aria-pressed="' + (filaRes === k) + '">' + (k ? '<i style="background:' + RESULTADOS[k].cor + '"></i>' : "") + esc(rot) + '<b>' + fmtN(cont(k)) + "</b></button>").join("");
   $("#fila-chips").querySelectorAll(".chip").forEach((c) => c.onclick = () => { filaRes = c.dataset.k; renderFilaLista(); renderFilaDetalhe(); });
@@ -503,8 +511,9 @@ function renderFilaDetalhe() {
       '<div class="det-nav"><button class="ico" id="ant-f" title="Anterior (↑)" ' + (i <= 0 ? "disabled" : "") + '>‹</button><span>' + (i + 1) + " de " + fmtN(vis.length) + '</span><button class="ico" id="prox-f" title="Próximo (↓)" ' + (i >= vis.length - 1 ? "disabled" : "") + ">›</button></div>" +
     "</div>" +
     '<div class="infos">' + info("Data", esc(fmtData(r.data_pedido))) + info("Destino", esc(r.cidade) + "/" + esc(r.uf)) + info("Frete", esc(r.frete)) + info("Bling", r.bling_pedido ? "nº " + esc(r.bling_pedido) : "não encontrado") + info("Nota fiscal", esc(r.nf_situacao)) + "</div>" +
-    '<div class="det-sec"><div class="det-rot">O que chamou atenção</div>' + (r.motivos.length ? r.motivos.map((m) => '<span class="tag">' + esc(m) + "</span>").join("") : '<span class="sub">' + esc(r.resultado) + "</span>") + "</div>" +
-    '<div class="det-sec"><div class="det-rot">Endereço</div>' + comparativo(r) + "</div>" +
+    '<div class="det-sec"><div class="det-rot">O que pode atrapalhar a entrega</div>' + (r.motivos.length ? r.motivos.map((m) => '<span class="tag">' + esc(m) + "</span>").join("") : '<span class="sub">' + esc(r.resultado) + "</span>") + "</div>" +
+    '<div class="det-sec"><div class="det-rot">Endereço</div>' + comparativo(r) +
+      ((r.diferencas || []).length ? '<div class="outras">Outras diferenças, que não atrapalham a entrega: ' + r.diferencas.map(esc).join(" · ") + "</div>" : "") + "</div>" +
     '<div class="det-acao"><input type="text" class="obs" id="obs-f" placeholder="Observação (opcional): o que foi corrigido">' +
       '<button class="prim tratar" id="tratar-f">✓ Marcar como corrigido</button></div>';
   $("#ant-f").onclick = () => moveSel(-1); $("#prox-f").onclick = () => moveSel(1);
@@ -571,7 +580,7 @@ function mostraTip(ev, html) { tip.innerHTML = html; tip.style.display = "block"
 const escondeTip = () => { tip.style.display = "none"; };
 
 function renderDia(lista) {
-  const series = ["Shopify diferente do Bling", "Revisar", "Não importou", "OK"];
+  const series = ["Problema na entrega", "Não importou", "OK"];
   $("#leg-dia").innerHTML = series.map((s) => '<span><i style="background:' + RESULTADOS[s].cor + '"></i>' + esc(s) + "</span>").join("") + '<span style="color:var(--haux-escuro)">┊ evento</span>';
   if (!lista.length) { $("#graf-dia").innerHTML = '<div class="vazio">Sem pedidos no período.</div>'; return; }
   const dias = []; let d0 = periodo.de || lista.map((r) => r.dia).sort()[0], d1 = periodo.ate || hojeStr();
@@ -615,10 +624,10 @@ function renderMotivos(lista) {
 }
 
 function renderUf(lista) {
-  const g = {}; lista.forEach((r) => { const u = r.uf || "?"; g[u] = g[u] || { n: 0, p: 0, dif: 0 }; g[u].n++; if (PROBLEMA(r)) g[u].p++; if (r.resultado === "Shopify diferente do Bling") g[u].dif++; });
+  const g = {}; lista.forEach((r) => { const u = r.uf || "?"; g[u] = g[u] || { n: 0, p: 0 }; g[u].n++; if (PROBLEMA(r)) g[u].p++; });
   const arr = Object.entries(g).sort((a, b) => b[1].n - a[1].n);
-  $("#tab-uf").innerHTML = '<thead><tr><th>UF</th><th class="num">Pedidos</th><th class="num">Com problema</th><th class="num">%</th><th class="num">Shopify ≠ Bling</th></tr></thead><tbody>' +
-    arr.map(([u, x]) => "<tr><td>" + esc(u) + (x.n < 30 ? ' <span class="sub" title="Base pequena">· base pequena</span>' : "") + '</td><td class="num">' + fmtN(x.n) + '</td><td class="num">' + fmtN(x.p) + '</td><td class="num">' + fmtP(x.p / x.n) + '</td><td class="num">' + fmtN(x.dif) + "</td></tr>").join("") + "</tbody>";
+  $("#tab-uf").innerHTML = '<thead><tr><th>UF</th><th class="num">Pedidos</th><th class="num">Com problema</th><th class="num">%</th></tr></thead><tbody>' +
+    arr.map(([u, x]) => "<tr><td>" + esc(u) + (x.n < 30 ? ' <span class="sub" title="Base pequena">· base pequena</span>' : "") + '</td><td class="num">' + fmtN(x.n) + '</td><td class="num">' + fmtN(x.p) + '</td><td class="num">' + fmtP(x.p / x.n) + "</td></tr>").join("") + "</tbody>";
 }
 
 function renderComparacao() {
@@ -627,7 +636,7 @@ function renderComparacao() {
   const linha = (rot, f) => { const a = A.length ? f(A) / A.length : NaN, b = B.length ? f(B) / B.length : NaN; return "<tr><td>" + rot + '</td><td class="num">' + fmtP(a) + '</td><td class="num">' + fmtP(b) + '</td><td class="num">' + (isFinite(a) && isFinite(b) ? ((b - a) * 100 > 0 ? "+" : "") + ((b - a) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " p.p." : "—") + "</td></tr>"; };
   const motivos = [...new Set(TODOS.flatMap((r) => r.motivos))].sort();
   $("#tab-comp").innerHTML = '<thead><tr><th></th><th class="num">A (' + fmtN(A.length) + ' pedidos)</th><th class="num">B (' + fmtN(B.length) + ' pedidos)</th><th class="num">Diferença</th></tr></thead><tbody>' +
-    linha("<strong>Com algum problema</strong>", (l) => l.filter(PROBLEMA).length) +
+    linha("<strong>Problema na entrega ou não importou</strong>", (l) => l.filter(PROBLEMA).length) +
     Object.keys(RESULTADOS).filter((k) => k !== "OK").map((k) => linha(esc(k), (l) => l.filter((r) => r.resultado === k).length)).join("") +
     motivos.map((m) => linha('<span class="tag">' + esc(m) + "</span>", (l) => l.filter((r) => r.motivos.includes(m)).length)).join("") + "</tbody>";
 }
