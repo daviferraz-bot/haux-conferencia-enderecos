@@ -517,9 +517,19 @@ async function arquivarLote() {
   const ate = $("#arq-ate").value; if (!ate) return;
   const limite = new Date(ate + "T23:59:59-03:00");
   const alvo = filaLista().filter((r) => new Date(r.data_pedido) <= limite);
-  if (!alvo.length) { alert("Nenhum pedido na fila até " + ate.split("-").reverse().join("/") + "."); return; }
-  if (!confirm("Arquivar " + alvo.length + " pedidos feitos até " + ate.split("-").reverse().join("/") + "?\n\nEles saem da fila para revisar, mas continuam contando como problema nos números, nas análises e no histórico (filtro \"Só arquivados\").")) return;
-  const btn = $("#arq-btn"); btn.disabled = true; let feitos = 0;
+  if (!alvo.length) { $("#arq-btn").textContent = "Nada até essa data"; setTimeout(() => { $("#arq-btn").textContent = "Arquivar"; }, 2500); return; }
+  const btn = $("#arq-btn");
+  // Confirmação em dois cliques (sem janela do navegador, que o admin pode bloquear)
+  const chave = ate + ":" + alvo.length;
+  if (btn.dataset.confirma !== chave) {
+    btn.dataset.confirma = chave;
+    btn.className = "prim"; btn.textContent = "Confirmar: arquivar " + alvo.length + " pedidos";
+    btn.title = "Saem da fila, mas continuam contando como problema nos números, nas análises e no histórico.";
+    clearTimeout(btn._t); btn._t = setTimeout(() => { delete btn.dataset.confirma; btn.className = ""; btn.textContent = "Arquivar"; }, 8000);
+    return;
+  }
+  clearTimeout(btn._t); delete btn.dataset.confirma; btn.className = "";
+  btn.disabled = true; let feitos = 0;
   const obs = MARCA_ARQ + " Pedido antigo, já enviado. Arquivado em lote em " + new Date().toLocaleDateString("pt-BR") + ".";
   try {
     for (const r of alvo) {
