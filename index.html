@@ -539,8 +539,13 @@ async function arquivarLote() {
       feitos++;
     }
     if (window.shopify && shopify.toast) { try { shopify.toast.show(feitos + " pedidos arquivados"); } catch (e) {} }
-  } catch (e) { alert("Parou no " + (feitos + 1) + "º pedido: " + e.message + "\n" + feitos + " já foram arquivados. Pode clicar de novo para continuar."); }
-  btn.disabled = false; btn.textContent = "Arquivar"; filaSel = null; render();
+    btn.disabled = false; btn.textContent = "Arquivar"; filaSel = null; render();
+  } catch (e) {
+    btn.disabled = false; btn.textContent = "Erro no " + (feitos + 1) + "º pedido (" + feitos + " arquivados): " + e.message;
+    btn.title = "Clique de novo para continuar de onde parou.";
+    const reset = () => { btn.textContent = "Arquivar"; btn.title = ""; };
+    setTimeout(() => { render(); reset(); }, 15000);
+  }
 }
 function renderFilaDetalhe() {
   const vis = filaVisivel(); const r = vis.find((x) => x.id === filaSel);
@@ -574,7 +579,7 @@ function renderFilaDetalhe() {
       if (window.shopify && shopify.toast) { try { shopify.toast.show("Pedido " + r.pedido + (arquivar ? " arquivado" : " marcado como corrigido")); } catch (e) {} }
       filaSel = prox ? prox.id : null;
       render();
-    } catch (e) { btn.disabled = false; btn.textContent = rot; alert("Não salvou: " + e.message); }
+    } catch (e) { btn.disabled = false; btn.textContent = "Não salvou: " + e.message; setTimeout(() => { btn.textContent = rot; }, 15000); }
   };
   $("#tratar-f").onclick = () => salvar(false);
   $("#arquivar-f").onclick = () => salvar(true);
