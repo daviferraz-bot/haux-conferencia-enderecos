@@ -115,6 +115,11 @@
   .badge.r-dif { background: #E2F4F2; color: #00645F; }
   .badge.r-rev { background: #FBE9E0; color: #9A3F17; }
   .badge.r-nao { background: #EFE9F7; color: #5B4285; }
+  .badge.r-arq { background: #EEECE8; color: #5E5A52; }
+  .arq-lote { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+  .arq-lote input[type=date] { width: auto; min-height: 30px; padding: 2px 6px; font-size: 12px; }
+  .arq-lote button { min-height: 30px; padding: 4px 10px; font-size: 12px; }
+  .det-acao button.arquivar { background: #fff; }
   .tag { display: inline-block; border-radius: var(--r-full); padding: 2px 10px; margin: 2px 4px 2px 0; font-size: 12px; font-weight: 600; background: var(--pessego-claro); color: var(--terra); }
   .meta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text-secondary); }
   .meta + .meta::before { content: "·"; margin-right: 4px; color: #C9BEAE; }
@@ -259,7 +264,7 @@
       <select id="f-resultado"><option value="">Todos os resultados</option></select>
       <select id="f-motivo"><option value="">Todos os motivos</option></select>
       <select id="f-uf"><option value="">Todas as UFs</option></select>
-      <select id="f-tratado"><option value="">Tratados e pendentes</option><option value="nao">Só pendentes</option><option value="sim">Só tratados</option></select>
+      <select id="f-tratado"><option value="">Tratados e pendentes</option><option value="nao">Só pendentes</option><option value="sim">Corrigidos e arquivados</option><option value="corr">Só corrigidos</option><option value="arq">Só arquivados</option></select>
       <button id="csv">↓ Exportar CSV</button>
     </div>
     <div style="overflow:auto"><table id="tabela"></table></div>
@@ -316,6 +321,10 @@ const CAMPO_DO_PROBLEMA = {
   "CEP não encontrado nos Correios": ["cep"],
 };
 const PROBLEMA = (r) => r.resultado !== "OK";
+// Arquivado = tirado da fila sem revisão (pedido antigo, já enviado). Continua contando como problema nos números.
+const MARCA_ARQ = "[Arquivado]";
+const ARQUIVADO = (r) => !!r.tratado && String(r.observacao || "").startsWith(MARCA_ARQ);
+const obsLimpa = (r) => ARQUIVADO(r) ? String(r.observacao).slice(MARCA_ARQ.length).trim() : (r.observacao || "");
 
 // ===== Estado =====
 let TODOS = [];
@@ -360,6 +369,7 @@ function dadosDemo() {
     const b = res === "Não importou" ? null : { ...s, numero: res === "Problema na entrega" ? "" : s.numero };
     const ms = mot[res] ? mot[res][Math.floor(rnd() * mot[res].length)] : [];
     out.push({ id: String(i), pedido_id: String(7000000000000 + i), pedido: "#" + (3500 + i), data_pedido: d.toISOString(), resultado: res, motivos: ms, uf, cidade, cep, frete: rnd() < .5 ? "Sedex" : "PAC", shopify: s, bling: b, bling_pedido: b ? String(10000 + i) : "", nf_situacao: b ? "Pendente" : "", cep_correios: { rua, bairro: "Centro", cidade, uf }, diferencas: rnd() < .2 ? ["Bairro diferente no Bling"] : [], tratado: res !== "OK" && rnd() < .35 });
+    if (out[out.length - 1].tratado && rnd() < .5) out[out.length - 1].observacao = MARCA_ARQ + " Pedido antigo, já enviado.";
   }
   return out;
 }
@@ -417,12 +427,13 @@ function renderKpis(lista) {
   const n = lista.length, prob = lista.filter((r) => r.resultado === "Problema na entrega").length;
   const nao = lista.filter((r) => r.resultado === "Não importou").length;
   const fila = TODOS.filter((r) => PROBLEMA(r) && !r.tratado).length;
+  const arq = TODOS.filter(ARQUIVADO).length;
   const k = (rot, val, det, cor, extra) => '<div class="kpi' + (extra ? " " + extra : "") + '"' + (extra ? ' role="button" tabindex="0" id="kpi-fila"' : "") + '><div class="rot">' + (cor ? '<i style="background:' + cor + '"></i>' : "") + rot + '</div><div class="val">' + val + '</div><div class="det">' + det + "</div></div>";
   $("#kpis").innerHTML =
     k("Pedidos conferidos", fmtN(n), "no período", "var(--haux)") +
     k("Problema na entrega", n ? fmtP(prob / n) : "—", fmtN(prob) + " pedidos que podem não chegar", "var(--series-2)") +
     k("Não importou no Bling", fmtN(nao), "até a conferência", "var(--series-3)") +
-    k("Na fila para revisar", fmtN(fila), fila ? "pendentes · clique para ver" : "nada pendente", "", "destaque");
+    k("Na fila para revisar", fmtN(fila), (fila ? "pendentes · clique para ver" : "nada pendente") + (arq ? " · " + fmtN(arq) + " arquivados" : ""), "", "destaque");
   $("#nfila").innerHTML = fila ? '<span class="cont">' + fmtN(fila) + "</span>" : "";
   const kf = $("#kpi-fila"); if (kf) { const ir = () => document.querySelector('.abas button[data-aba="fila"]').click(); kf.onclick = ir; kf.onkeydown = (e) => { if (e.key === "Enter") ir(); }; }
 }
@@ -462,12 +473,15 @@ function renderFila() {
           '<div class="fila-ferr">' +
             '<input type="search" id="fila-busca" placeholder="Buscar nº, cidade, CEP, motivo…" aria-label="Buscar na fila">' +
             '<div class="chips" id="fila-chips" role="group" aria-label="Filtrar por resultado"></div>' +
+            '<div class="arq-lote"><span>Arquivar os pedidos até</span><input type="date" id="arq-ate" aria-label="Arquivar pedidos até esta data"><button id="arq-btn">Arquivar</button></div>' +
           "</div>" +
           '<div class="fila-itens" id="fila-itens" role="listbox" aria-label="Pedidos para revisar"></div>' +
         "</aside>" +
         '<section class="fila-det" id="fila-det" aria-live="polite"></section>' +
       "</div>";
     $("#fila-busca").addEventListener("input", (e) => { filaQ = e.target.value; renderFilaLista(); renderFilaDetalhe(); });
+    const ate = new Date(); ate.setDate(ate.getDate() - 7); $("#arq-ate").value = ate.toISOString().slice(0, 10);
+    $("#arq-btn").onclick = arquivarLote;
   }
   renderFilaLista(); renderFilaDetalhe();
 }
@@ -499,6 +513,25 @@ function moveSel(d) {
   filaSel = n.id; marcaSel(); renderFilaDetalhe();
 }
 const fmtCurto = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "") : "";
+async function arquivarLote() {
+  const ate = $("#arq-ate").value; if (!ate) return;
+  const limite = new Date(ate + "T23:59:59-03:00");
+  const alvo = filaLista().filter((r) => new Date(r.data_pedido) <= limite);
+  if (!alvo.length) { alert("Nenhum pedido na fila até " + ate.split("-").reverse().join("/") + "."); return; }
+  if (!confirm("Arquivar " + alvo.length + " pedidos feitos até " + ate.split("-").reverse().join("/") + "?\n\nEles saem da fila para revisar, mas continuam contando como problema nos números, nas análises e no histórico (filtro \"Só arquivados\").")) return;
+  const btn = $("#arq-btn"); btn.disabled = true; let feitos = 0;
+  const obs = MARCA_ARQ + " Pedido antigo, já enviado. Arquivado em lote em " + new Date().toLocaleDateString("pt-BR") + ".";
+  try {
+    for (const r of alvo) {
+      btn.textContent = "Arquivando " + (feitos + 1) + " de " + alvo.length + "…";
+      const j = DEMO ? {} : await api({ acao: "tratar", id: r.id, observacao: obs });
+      Object.assign(r, { tratado: true, tratado_em: j.tratado_em || new Date().toISOString(), observacao: obs });
+      feitos++;
+    }
+    if (window.shopify && shopify.toast) { try { shopify.toast.show(feitos + " pedidos arquivados"); } catch (e) {} }
+  } catch (e) { alert("Parou no " + (feitos + 1) + "º pedido: " + e.message + "\n" + feitos + " já foram arquivados. Pode clicar de novo para continuar."); }
+  btn.disabled = false; btn.textContent = "Arquivar"; filaSel = null; render();
+}
 function renderFilaDetalhe() {
   const vis = filaVisivel(); const r = vis.find((x) => x.id === filaSel);
   if (!r) { $("#fila-det").innerHTML = '<div class="vazio">Selecione um pedido na lista.</div>'; return; }
@@ -515,21 +548,27 @@ function renderFilaDetalhe() {
     '<div class="det-sec"><div class="det-rot">Endereço</div>' + comparativo(r) +
       ((r.diferencas || []).length ? '<div class="outras">Outras diferenças, que não atrapalham a entrega: ' + r.diferencas.map(esc).join(" · ") + "</div>" : "") + "</div>" +
     '<div class="det-acao"><input type="text" class="obs" id="obs-f" placeholder="Observação (opcional): o que foi corrigido">' +
-      '<button class="prim tratar" id="tratar-f">✓ Marcar como corrigido</button></div>';
+      '<button class="prim tratar" id="tratar-f">✓ Marcar como corrigido</button>' +
+      '<button class="arquivar" id="arquivar-f" title="Tira da fila sem revisar. Continua contando como problema.">Arquivar (já enviado)</button></div>';
   $("#ant-f").onclick = () => moveSel(-1); $("#prox-f").onclick = () => moveSel(1);
   $("#obs-f").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#tratar-f").click(); });
-  $("#tratar-f").onclick = async () => {
-    const btn = $("#tratar-f"); const obs = $("#obs-f").value; const id = r.id;
+  const salvar = async (arquivar) => {
+    const btn = arquivar ? $("#arquivar-f") : $("#tratar-f"); const rot = btn.textContent;
+    const digitado = $("#obs-f").value.trim();
+    const obs = arquivar ? MARCA_ARQ + " " + (digitado || "Pedido já enviado, arquivado sem revisão.") : digitado;
     const prox = vis[i + 1] || vis[i - 1];
     btn.disabled = true; btn.textContent = "Salvando…";
     try {
-      const j = DEMO ? {} : await api({ acao: "tratar", id, observacao: obs });
+      const j = DEMO ? {} : await api({ acao: "tratar", id: r.id, observacao: obs });
       Object.assign(r, { tratado: true, tratado_em: j.tratado_em || new Date().toISOString(), tratado_por: j.tratado_por || "", observacao: obs });
-      if (window.shopify && shopify.toast) { try { shopify.toast.show("Pedido " + r.pedido + " marcado como corrigido"); } catch (e) {} }
+      if (window.shopify && shopify.toast) { try { shopify.toast.show("Pedido " + r.pedido + (arquivar ? " arquivado" : " marcado como corrigido")); } catch (e) {} }
       filaSel = prox ? prox.id : null;
       render();
-    } catch (e) { btn.disabled = false; btn.textContent = "✓ Marcar como corrigido"; alert("Não salvou: " + e.message); }
+    } catch (e) { btn.disabled = false; btn.textContent = rot; alert("Não salvou: " + e.message); }
   };
+  $("#tratar-f").onclick = () => salvar(false);
+  $("#arquivar-f").onclick = () => salvar(true);
+
 }
 document.addEventListener("keydown", (e) => {
   if ($("#aba-fila").hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
@@ -549,7 +588,7 @@ function filtrados() {
   const q = $("#busca").value.trim().toLowerCase(), fr = $("#f-resultado").value, fm = $("#f-motivo").value, fu = $("#f-uf").value, ft = $("#f-tratado").value;
   return doPeriodo().filter((r) =>
     (!fr || r.resultado === fr) && (!fm || r.motivos.includes(fm)) && (!fu || r.uf === fu) &&
-    (!ft || (ft === "sim" ? r.tratado : PROBLEMA(r) && !r.tratado)) &&
+    (!ft || (ft === "sim" ? r.tratado : ft === "corr" ? r.tratado && !ARQUIVADO(r) : ft === "arq" ? ARQUIVADO(r) : PROBLEMA(r) && !r.tratado)) &&
     (!q || JSON.stringify([r.pedido, r.cidade, r.cep, r.shopify, r.bling, r.bling_pedido]).toLowerCase().includes(q)));
 }
 function renderHistorico() {
@@ -561,7 +600,7 @@ function renderHistorico() {
       return "<tr><td>" + linkPedido(r) + "</td><td class=\"nw\">" + fmtData(r.data_pedido) + "</td><td>" + badge(r.resultado) + "</td><td>" + r.motivos.map((m) => '<span class="tag">' + esc(m) + "</span>").join("") +
         "</td><td>" + esc(r.cidade) + "/" + esc(r.uf) + "</td><td>" + esc([s.rua, s.numero, s.complemento, s.bairro].filter(Boolean).join(", ")) +
         "</td><td>" + esc(r.bling ? [b.rua, b.numero, b.complemento, b.bairro].filter(Boolean).join(", ") : "—") +
-        "</td><td>" + (r.tratado ? '<span class="badge r-ok"><i style="background:var(--haux)"></i>' + esc(fmtData(r.tratado_em)) + "</span>" + (r.observacao ? '<div class="sub">' + esc(r.observacao) + "</div>" : "") : "") + "</td></tr>";
+        "</td><td>" + (r.tratado ? (ARQUIVADO(r) ? '<span class="badge r-arq"><i style="background:#9C968B"></i>Arquivado ' : '<span class="badge r-ok"><i style="background:var(--haux)"></i>Corrigido ') + esc(fmtData(r.tratado_em)) + "</span>" + (obsLimpa(r) ? '<div class="sub">' + esc(obsLimpa(r)) + "</div>" : "") : "") + "</td></tr>";
     }).join("") : '<tr><td colspan="8" class="vazio">Nada encontrado com esses filtros.</td></tr>') + "</tbody>";
   $("#pag").innerHTML = '<span class="sub" style="margin-right:auto">' + fmtN(l.length) + " pedidos</span>" + (tot > 1 ? '<button id="ant" ' + (pagina <= 1 ? "disabled" : "") + '>‹</button><span>' + pagina + " de " + tot + '</span><button id="prox" ' + (pagina >= tot ? "disabled" : "") + ">›</button>" : "");
   if ($("#ant")) { $("#ant").onclick = () => { pagina--; renderHistorico(); }; $("#prox").onclick = () => { pagina++; renderHistorico(); }; }
@@ -569,7 +608,7 @@ function renderHistorico() {
 $("#csv").addEventListener("click", () => {
   const l = filtrados(); const c = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
   const cab = ["pedido", "data", "resultado", "motivos", "uf", "cidade", "cep", "frete", "shopify_rua", "shopify_numero", "shopify_complemento", "shopify_bairro", "bling_pedido", "bling_rua", "bling_numero", "bling_complemento", "bling_bairro", "bling_cep", "nf", "tratado", "tratado_em", "observacao"];
-  const linhas = l.map((r) => { const s = r.shopify || {}, b = r.bling || {}; return [r.pedido, fmtData(r.data_pedido), r.resultado, r.motivos.join(" | "), r.uf, r.cidade, r.cep, r.frete, s.rua, s.numero, s.complemento, s.bairro, r.bling_pedido, b.rua, b.numero, b.complemento, b.bairro, b.cep, r.nf_situacao, r.tratado ? "sim" : "não", fmtData(r.tratado_em), r.observacao].map(c).join(";"); });
+  const linhas = l.map((r) => { const s = r.shopify || {}, b = r.bling || {}; return [r.pedido, fmtData(r.data_pedido), r.resultado, r.motivos.join(" | "), r.uf, r.cidade, r.cep, r.frete, s.rua, s.numero, s.complemento, s.bairro, r.bling_pedido, b.rua, b.numero, b.complemento, b.bairro, b.cep, r.nf_situacao, ARQUIVADO(r) ? "arquivado" : r.tratado ? "corrigido" : "não", fmtData(r.tratado_em), obsLimpa(r)].map(c).join(";"); });
   const blob = new Blob(["﻿" + cab.join(";") + "\n" + linhas.join("\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "conferencia-enderecos-" + hojeStr() + ".csv"; a.click();
 });
