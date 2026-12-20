@@ -345,10 +345,12 @@ async function token() {
   if (window.shopify && shopify.idToken) return await shopify.idToken();
   throw new Error("Abra o painel pelo admin da Shopify (Apps > Conferência de endereços).");
 }
-async function api(corpo) {
+async function api(corpo, tentativa) {
   const t = await token();
   const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify(corpo) });
   const j = await r.json().catch(() => ({}));
+  // A assinatura do admin vale ~1 min; se chegou vencida, pega outra e tenta de novo (até 2 vezes)
+  if (r.status === 401 && (tentativa || 0) < 2) { await new Promise((ok) => setTimeout(ok, 1500)); return api(corpo, (tentativa || 0) + 1); }
   if (!r.ok || j.erro) throw new Error(j.erro || ("Erro " + r.status));
   return j;
 }
